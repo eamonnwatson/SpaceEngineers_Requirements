@@ -23,7 +23,7 @@ internal class BuildDatabaseCommand(ISbcDataUtility dataUtility,
 
     private const string SPACE_ENGINEERS_CONTENT_FOLDER = "content\\data";
 
-    public override async Task<int> ExecuteAsync(CommandContext context, BuildDatabaseSettings settings)
+    public override async Task<int> ExecuteAsync(CommandContext context, BuildDatabaseSettings settings, CancellationToken cancellationToken)
     {
         if (settings.Path is null)
         {
@@ -39,7 +39,7 @@ internal class BuildDatabaseCommand(ISbcDataUtility dataUtility,
         }
 
         _console.Output("Build Database...");
-        var result = await _dataUtility.GetRawDataAsync(Path.Combine(settings.Path, SPACE_ENGINEERS_CONTENT_FOLDER));
+        var result = await _dataUtility.GetRawDataAsync(Path.Combine(settings.Path, SPACE_ENGINEERS_CONTENT_FOLDER), cancellationToken);
 
         if (result.IsFailed)
         {
@@ -57,10 +57,10 @@ internal class BuildDatabaseCommand(ISbcDataUtility dataUtility,
         var bp = _mapper.MapBlueprints(result.Value.Blueprints, pi);
         var blocks = _mapper.MapCubeBlocks(result.Value, pi, bp);
 
-        await _sender.Send(new ResetDatabaseCommand());
-        await _sender.Send(new SavePhysicalItemsRequest(pi));
-        await _sender.Send(new SaveBlueprintRequest(bp));
-        await _sender.Send(new SaveCubeBlocksRequest(blocks));
+        await _sender.Send(new ResetDatabaseCommand(), cancellationToken);
+        await _sender.Send(new SavePhysicalItemsRequest(pi), cancellationToken);
+        await _sender.Send(new SaveBlueprintRequest(bp), cancellationToken);
+        await _sender.Send(new SaveCubeBlocksRequest(blocks), cancellationToken);
 
         _console.Success("Database Update Completed");
         return 0;

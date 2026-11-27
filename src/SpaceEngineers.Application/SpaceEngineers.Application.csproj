@@ -1,17 +1,17 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <AssemblyVersion>2.0.30.23341</AssemblyVersion>
-    <FileVersion>2.0.30.23341</FileVersion>
+	<TargetFramework>net10.0</TargetFramework>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<Nullable>enable</Nullable>
+	<AssemblyVersion>2.0.30.23341</AssemblyVersion>
+	<FileVersion>2.0.30.23341</FileVersion>
 	<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FluentResults" Version="3.15.2" />
-    <PackageReference Include="MediatR" Version="12.2.0" />
+	<PackageReference Include="FluentResults" Version="4.0.0" />
+	<PackageReference Include="MediatR" Version="15.0.0" />
   </ItemGroup>
 
   <ItemGroup>

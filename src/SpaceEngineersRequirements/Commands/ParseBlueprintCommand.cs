@@ -21,10 +21,10 @@ internal class ParseBlueprintCommand(ISbcParser<CubeGrid> parser,
     private readonly ISender _sender = sender;
     private readonly IReportWriter _reportWriter = reportWriter;
 
-    public override async Task<int> ExecuteAsync(CommandContext context, ParseBlueprintSettings settings)
+    public override async Task<int> ExecuteAsync(CommandContext context, ParseBlueprintSettings settings, CancellationToken cancellationToken)
     {
-        var cubeBlocks = await GetCubeBlockCollection();
-        var cubeGrids = await GetCubeGrids(settings.Path);
+        var cubeBlocks = await GetCubeBlockCollection(cancellationToken);
+        var cubeGrids = await GetCubeGrids(settings.Path, cancellationToken);
         if (cubeBlocks == null || !cubeGrids.Any())
             return -1;
 
@@ -46,7 +46,7 @@ internal class ParseBlueprintCommand(ISbcParser<CubeGrid> parser,
         if (!string.IsNullOrWhiteSpace(settings.FileName))
             outputFilename = settings.FileName;
 
-        await File.WriteAllTextAsync(outputFilename, report);
+        await File.WriteAllTextAsync(outputFilename, report, cancellationToken);
 
         return 0;
     }
@@ -60,10 +60,10 @@ internal class ParseBlueprintCommand(ISbcParser<CubeGrid> parser,
         return string.Concat("BP_", gridName, ".txt");
     }
 
-    private async Task<IEnumerable<CubeGrid>> GetCubeGrids(string path)
+    private async Task<IEnumerable<CubeGrid>> GetCubeGrids(string path, CancellationToken cancellationToken)
     {
         _console.Output("Parsing {0}", path);
-        var items = await _parser.ParseAsync(path);
+        var items = await _parser.ParseAsync(path, cancellationToken);
 
         if (items.IsFailed)
         {
@@ -80,9 +80,9 @@ internal class ParseBlueprintCommand(ISbcParser<CubeGrid> parser,
         return items.Value;
     }
 
-    private async Task<CubeBlockCollection?> GetCubeBlockCollection()
+    private async Task<CubeBlockCollection?> GetCubeBlockCollection(CancellationToken cancellationToken)
     {
-        var cbs = await _sender.Send(new GetCubeBlocksQuery());
+        var cbs = await _sender.Send(new GetCubeBlocksQuery(), cancellationToken);
 
         if (cbs.IsFailed)
         {
