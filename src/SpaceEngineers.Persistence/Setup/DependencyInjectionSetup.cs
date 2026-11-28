@@ -1,8 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SpaceEngineers.Application.Interfaces;
 
 namespace SpaceEngineers.Persistence.Setup;
+
 public static class DependencyInjectionSetup
 {
     public static IServiceCollection SetupPersistence(this IServiceCollection services)

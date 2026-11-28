@@ -1,13 +1,14 @@
-﻿using FluentResults;
+using FluentResults;
 using SpaceEngineers.Application.Interfaces;
 using SpaceEngineers.Parser.Errors;
 using SpaceEngineers.Parser.Interfaces;
 using SpaceEngineers.Parser.Models;
 
 namespace SpaceEngineers.Parser.Builders;
+
 internal abstract class BuilderBase<T> : IDataBuilder where T : IModel
 {
-    private readonly IConsoleWriter _console;
+    private readonly IConsoleWriter console;
     protected ISbcParser<T> Parser { get; init; }
     protected string FileNamePattern { get; init; }
     protected abstract Error ResultEmpty { get; }
@@ -17,7 +18,7 @@ internal abstract class BuilderBase<T> : IDataBuilder where T : IModel
     {
         Parser = parser;
         FileNamePattern = fileNamePattern;
-        _console = console;
+        this.console = console;
     }
 
     public async Task<Result> BuildDataAsync(SBCData data, string spaceEngineersPath, CancellationToken token = default)
@@ -29,7 +30,7 @@ internal abstract class BuilderBase<T> : IDataBuilder where T : IModel
 
             foreach (var file in files)
             {
-                _console.Output("Parsing {0}", new FileInfo(file).Name);
+                console.Output("Parsing {0}", new FileInfo(file).Name);
 
                 var parserResult = await Parser.ParseAsync(file, token);
 

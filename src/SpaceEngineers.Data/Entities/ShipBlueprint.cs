@@ -1,4 +1,4 @@
-﻿using SpaceEngineers.Data.Collections;
+using SpaceEngineers.Data.Collections;
 using SpaceEngineers.Data.Entities.Blueprints;
 using SpaceEngineers.Data.Entities.Recipies;
 using SpaceEngineers.Data.Shared;

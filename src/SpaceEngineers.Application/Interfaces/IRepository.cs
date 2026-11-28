@@ -1,7 +1,8 @@
-﻿using FluentResults;
+using FluentResults;
 using SpaceEngineers.Data.Entities;
 
 namespace SpaceEngineers.Application.Interfaces;
+
 public interface IRepository
 {
     IUnitOfWork UnitOfWork { get; }

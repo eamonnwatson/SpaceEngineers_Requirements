@@ -1,4 +1,5 @@
-﻿namespace SpaceEngineers.Data.Entities;
+namespace SpaceEngineers.Data.Entities;
+
 public abstract class BaseItem : Entity
 {
     public string? Type { get; private init; }

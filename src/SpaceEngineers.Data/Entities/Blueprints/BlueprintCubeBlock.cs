@@ -1,2 +1,3 @@
-﻿namespace SpaceEngineers.Data.Entities.Blueprints;
+namespace SpaceEngineers.Data.Entities.Blueprints;
+
 public record BlueprintCubeBlock(string CubeSize, string TypeId, string SubTypeId);

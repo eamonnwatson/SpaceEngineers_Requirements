@@ -1,21 +1,22 @@
-﻿using FluentResults;
+using FluentResults;
 using Microsoft.EntityFrameworkCore;
 using SpaceEngineers.Application.Interfaces;
 using SpaceEngineers.Data.Entities;
 using System.Data.Common;
 
 namespace SpaceEngineers.Persistence;
+
 internal class Repository(ApplicationDbContext context) : IRepository
 {
-    private readonly ApplicationDbContext _context = context;
+    private readonly ApplicationDbContext context = context;
 
-    public IUnitOfWork UnitOfWork { get => _context; }
+    public IUnitOfWork UnitOfWork { get => context; }
 
     public async Task<Result<IReadOnlyCollection<Blueprint>>> GetBlueprints()
     {
         try
         {
-            return await _context.Blueprints
+            return await context.Blueprints
                 .AsNoTracking()
                 .ToListAsync();
         }
@@ -29,8 +30,8 @@ internal class Repository(ApplicationDbContext context) : IRepository
     {
         try
         {
-            var pcb = await _context.ProductionCubeBlocks.AsSplitQuery().ToListAsync();
-            var cb = await _context.CubeBlocks.AsSplitQuery().Where(c => c.GetType() != typeof(ProductionCubeBlock)).ToListAsync();
+            var pcb = await context.ProductionCubeBlocks.AsSplitQuery().ToListAsync();
+            var cb = await context.CubeBlocks.AsSplitQuery().Where(c => c.GetType() != typeof(ProductionCubeBlock)).ToListAsync();
 
             return cb.Concat(pcb).OrderBy(cb => cb.TypeId).ThenBy(cb => cb.SubTypeId).ToList();
         }
@@ -44,7 +45,7 @@ internal class Repository(ApplicationDbContext context) : IRepository
     {
         try
         {
-            return await _context.PhysicalItems.AsNoTracking().ToListAsync();
+            return await context.PhysicalItems.AsNoTracking().ToListAsync();
         }
         catch (DbException ex)
         {
@@ -54,7 +55,7 @@ internal class Repository(ApplicationDbContext context) : IRepository
 
     public async Task<Result> SaveBlueprints(IEnumerable<Blueprint> blueprints)
     {
-        await _context.Blueprints.AddRangeAsync(blueprints);
+        await context.Blueprints.AddRangeAsync(blueprints);
         return Result.Ok();
     }
 
@@ -63,15 +64,15 @@ internal class Repository(ApplicationDbContext context) : IRepository
         var pcb = cubeBlocks.Where(a => a is ProductionCubeBlock).Cast<ProductionCubeBlock>();
         var cb = cubeBlocks.Where(a => a is not ProductionCubeBlock);
 
-        await _context.CubeBlocks.AddRangeAsync(cb);
-        await _context.ProductionCubeBlocks.AddRangeAsync(pcb);
+        await context.CubeBlocks.AddRangeAsync(cb);
+        await context.ProductionCubeBlocks.AddRangeAsync(pcb);
 
         return Result.Ok();
     }
 
     public async Task<Result> SavePhysicalItems(IEnumerable<PhysicalItem> physicalItems)
     {
-        await _context.PhysicalItems.AddRangeAsync(physicalItems);
+        await context.PhysicalItems.AddRangeAsync(physicalItems);
         return Result.Ok();
     }
 }

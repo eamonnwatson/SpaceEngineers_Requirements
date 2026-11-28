@@ -1,4 +1,5 @@
-﻿namespace SpaceEngineers.Application.Interfaces;
+namespace SpaceEngineers.Application.Interfaces;
+
 public interface IUnitOfWork
 {
     Task PrepareDatabase();

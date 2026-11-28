@@ -1,4 +1,5 @@
-﻿namespace SpaceEngineers.Parser.Interfaces;
+namespace SpaceEngineers.Parser.Interfaces;
+
 public interface IModel
 {
     string FileName { get; set; }

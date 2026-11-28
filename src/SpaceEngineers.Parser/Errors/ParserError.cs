@@ -1,6 +1,7 @@
-﻿using FluentResults;
+using FluentResults;
 
 namespace SpaceEngineers.Parser.Errors;
+
 internal static class ParserError
 {
     public static Error NoAmmoMagazine => new("Ammo Magazine Results are empty.");

@@ -1,4 +1,5 @@
-﻿namespace SpaceEngineers.Parser.Models;
+namespace SpaceEngineers.Parser.Models;
+
 public class SBCData
 {
     public IReadOnlyList<AmmoMagazine> AmmoMagazines { get; internal set; } = new List<AmmoMagazine>();

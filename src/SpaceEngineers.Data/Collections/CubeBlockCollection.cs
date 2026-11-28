@@ -1,15 +1,16 @@
-﻿using SpaceEngineers.Data.Entities;
+using SpaceEngineers.Data.Entities;
 using SpaceEngineers.Data.Entities.Blueprints;
 using SpaceEngineers.Data.Shared;
 using System.Collections;
 using System.Diagnostics;
 
 namespace SpaceEngineers.Data.Collections;
+
 [DebuggerDisplay("Count = {Count}")]
 public class CubeBlockCollection(IEnumerable<CubeBlock> blocks) : IReadOnlyCollection<CubeBlock>
 {
-    private readonly List<CubeBlock> _blocks = blocks.ToList();
-    public int Count { get => _blocks.Count; }
+    private readonly List<CubeBlock> blocks = blocks.ToList();
+    public int Count { get => blocks.Count; }
 
     public BlueprintCubeBlockResult FindBlueprintCubeBlocks(IEnumerable<BlueprintCubeBlock> blocks)
     {
@@ -21,12 +22,12 @@ public class CubeBlockCollection(IEnumerable<CubeBlock> blocks) : IReadOnlyColle
 
     public IEnumerable<ProductionCubeBlock> GetProductionCubeBlocks()
     {
-        return _blocks.Where(b => b is ProductionCubeBlock).Cast<ProductionCubeBlock>().ToList();
+        return blocks.Where(b => b is ProductionCubeBlock).Cast<ProductionCubeBlock>().ToList();
     }
 
     public IEnumerable<PhysicalItemListItem> GetComponents()
     {
-        var comp = _blocks.SelectMany(b => b.Components)
+        var comp = blocks.SelectMany(b => b.Components)
             .GroupBy(pi => pi.Component)
             .Select(g => new PhysicalItemListItem() { Component = g.Key, Quantity = g.Sum(p => p.Quantity) })
             .OrderByDescending(p => p.Quantity)
@@ -37,16 +38,16 @@ public class CubeBlockCollection(IEnumerable<CubeBlock> blocks) : IReadOnlyColle
 
     public IEnumerator<CubeBlock> GetEnumerator()
     {
-        return _blocks.GetEnumerator();
+        return blocks.GetEnumerator();
     }
 
     IEnumerator IEnumerable.GetEnumerator()
     {
-        return _blocks.GetEnumerator();
+        return blocks.GetEnumerator();
     }
     private CubeBlock? GetCubeBlock(BlueprintCubeBlock block, List<BlueprintCubeBlock> notFoundList)
     {
-        var t = _blocks.FirstOrDefault(cb => CompareBlueprintCubeBlockToCubeBlock(block, cb));
+        var t = blocks.FirstOrDefault(cb => CompareBlueprintCubeBlockToCubeBlock(block, cb));
         if (t is null)
             notFoundList.Add(block);
         return t;
@@ -59,4 +60,3 @@ public class CubeBlockCollection(IEnumerable<CubeBlock> blocks) : IReadOnlyColle
             bpcb.SubTypeId == cb.SubTypeId;
     }
 }
-

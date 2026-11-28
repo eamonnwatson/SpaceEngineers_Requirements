@@ -1,12 +1,13 @@
-﻿using SpaceEngineers.Data.Shared;
+using SpaceEngineers.Data.Shared;
 
 namespace SpaceEngineers.Data.Entities;
+
 public class ProductionCubeBlock : CubeBlock
 {
-    private readonly List<Blueprint> _blueprints = [];
+    private readonly List<Blueprint> blueprints = [];
     public decimal RefineSpeed { get; private init; }
     public decimal MaterialEfficiency { get; private init; }
-    public IReadOnlyList<Blueprint> Blueprints { get => _blueprints; }
+    public IReadOnlyList<Blueprint> Blueprints { get => blueprints; }
 
     private ProductionCubeBlock(Guid id, string? type, string typeId, string subTypeId, string displayName, string fileName,
                       bool @public, CubeSize cubeSize, decimal buildTimeSeconds, int pCU, decimal refineSpeed, decimal materialEfficiency)
@@ -18,7 +19,7 @@ public class ProductionCubeBlock : CubeBlock
 
     public void AddBlueprint(Blueprint item)
     {
-        _blueprints.Add(item);
+        blueprints.Add(item);
     }
 
     public static ProductionCubeBlock Create(string? type, string typeId, string subTypeId, string displayName, string fileName,
@@ -30,17 +31,17 @@ public class ProductionCubeBlock : CubeBlock
 
     public bool CanCreateComponent(PhysicalItem component)
     {
-        return _blueprints.Any(bp => bp.Results.Any(r => r.Component == component));
+        return blueprints.Any(bp => bp.Results.Any(r => r.Component == component));
     }
 
     // Assume there should only ever be one blueprint to craft a single component...
     public Blueprint? GetBlueprintToCraftComponent(PhysicalItem component)
     {
-        return _blueprints.FirstOrDefault(bp => bp.Results.Any(r => r.Component == component));
+        return blueprints.FirstOrDefault(bp => bp.Results.Any(r => r.Component == component));
     }
 
     public IEnumerable<Blueprint> GetBlueprintsToCraftIngots(PhysicalItem ingot)
     {
-        return _blueprints.Where(bp => bp.Results.Any(r => r.Component == ingot));
+        return blueprints.Where(bp => bp.Results.Any(r => r.Component == ingot));
     }
 }

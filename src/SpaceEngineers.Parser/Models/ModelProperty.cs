@@ -1,7 +1,8 @@
-﻿using System.Reflection;
+using System.Reflection;
 using System.Xml.Linq;
 
 namespace SpaceEngineers.Parser.Models;
+
 internal class ModelProperty
 {
     public PropertyInfo? PropertyInfo { get; set; }

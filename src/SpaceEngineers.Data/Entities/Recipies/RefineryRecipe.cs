@@ -1,4 +1,5 @@
-﻿namespace SpaceEngineers.Data.Entities.Recipies;
+namespace SpaceEngineers.Data.Entities.Recipies;
+
 public class RefineryRecipe(ProductionCubeBlock refinery)
 {
     public ProductionCubeBlock Refinery { get; } = refinery;

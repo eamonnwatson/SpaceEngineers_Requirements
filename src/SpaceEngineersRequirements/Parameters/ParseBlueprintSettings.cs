@@ -1,7 +1,8 @@
-﻿using Spectre.Console.Cli;
+using Spectre.Console.Cli;
 using System.ComponentModel;
 
 namespace SpaceEngineersRequirements.Parameters;
+
 internal class ParseBlueprintSettings : CommandSettings
 {
     [CommandArgument(0, "<path>")]

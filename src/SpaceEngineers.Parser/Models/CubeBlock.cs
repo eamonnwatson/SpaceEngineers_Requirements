@@ -1,4 +1,4 @@
-﻿using SpaceEngineers.Parser.Interfaces;
+using SpaceEngineers.Parser.Interfaces;
 using System.Diagnostics;
 using System.Xml.Serialization;
 

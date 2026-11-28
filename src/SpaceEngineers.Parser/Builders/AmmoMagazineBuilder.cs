@@ -1,4 +1,4 @@
-﻿using FluentResults;
+using FluentResults;
 using SpaceEngineers.Application.Interfaces;
 using SpaceEngineers.Parser.Errors;
 using SpaceEngineers.Parser.Interfaces;

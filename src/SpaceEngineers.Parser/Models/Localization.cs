@@ -1,4 +1,4 @@
-﻿using SpaceEngineers.Parser.Interfaces;
+using SpaceEngineers.Parser.Interfaces;
 using System.Xml.Serialization;
 
 namespace SpaceEngineers.Parser.Models;

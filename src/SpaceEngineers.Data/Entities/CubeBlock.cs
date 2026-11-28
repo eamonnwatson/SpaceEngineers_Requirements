@@ -1,15 +1,16 @@
-﻿using SpaceEngineers.Data.Shared;
+using SpaceEngineers.Data.Shared;
 
 namespace SpaceEngineers.Data.Entities;
+
 public class CubeBlock : BaseItem
 {
-    private readonly List<PhysicalItemListItem> _components = [];
+    private readonly List<PhysicalItemListItem> components = [];
     public bool Public { get; private init; }
     public bool IsAirTight { get; private init; }
     public CubeSize CubeSize { get; private init; }
     public decimal BuildTimeSeconds { get; private init; }
     public int PCU { get; private init; }
-    public IReadOnlyList<PhysicalItemListItem> Components { get => _components; }
+    public IReadOnlyList<PhysicalItemListItem> Components { get => components; }
     public int CriticalComponentIndex { get; private set; }
     protected CubeBlock(Guid id, string? type, string typeId, string subTypeId, string displayName, string fileName,
                       bool @public, CubeSize cubeSize, decimal buildTimeSeconds, int pCU)
@@ -25,7 +26,7 @@ public class CubeBlock : BaseItem
     {
         //var newListItem = new PhysicalItemListItem(Guid.NewGuid(), quantity, item);
         var newListItem = new PhysicalItemListItem() { Quantity = quantity, Component = item };
-        _components.Add(newListItem);
+        components.Add(newListItem);
         if (criticalComponent)
             CriticalComponentIndex = Components.Count - 1;
     }

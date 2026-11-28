@@ -1,6 +1,7 @@
-﻿using FluentResults;
+using FluentResults;
 
 namespace SpaceEngineers.Application.Interfaces;
+
 public interface IConsoleWriter
 {
     void Error(string message);

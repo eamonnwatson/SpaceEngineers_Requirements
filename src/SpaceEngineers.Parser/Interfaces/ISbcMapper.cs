@@ -1,8 +1,9 @@
-﻿using SpaceEngineers.Data.Entities.Blueprints;
+using SpaceEngineers.Data.Entities.Blueprints;
 using SpaceEngineers.Parser.Models;
 using Entities = SpaceEngineers.Data.Entities;
 
 namespace SpaceEngineers.Parser.Interfaces;
+
 public interface ISbcMapper
 {
     IEnumerable<Entities.PhysicalItem> MapAmmoMagazines(IEnumerable<AmmoMagazine> ammoMagazines);

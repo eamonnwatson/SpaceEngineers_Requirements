@@ -1,7 +1,8 @@
-﻿using FluentResults;
+using FluentResults;
 using SpaceEngineers.Parser.Models;
 
 namespace SpaceEngineers.Parser.Interfaces;
+
 public interface IDataBuilder
 {
     Error GeneralError { get; }

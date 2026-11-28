@@ -1,4 +1,5 @@
-﻿namespace SpaceEngineers.Parser.Models;
+namespace SpaceEngineers.Parser.Models;
+
 internal enum ModelPropertyType
 {
     Element,

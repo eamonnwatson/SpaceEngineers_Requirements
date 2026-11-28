@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using SpaceEngineers.Application.Interfaces;
 using SpaceEngineers.Application.Queries.CubeBlock;
 using SpaceEngineers.Data.Collections;
@@ -9,17 +9,18 @@ using SpaceEngineersRequirements.Parameters;
 using Spectre.Console.Cli;
 
 namespace SpaceEngineersRequirements.Commands;
+
 internal class ParseBlueprintCommand(ISbcParser<CubeGrid> parser,
                                      IConsoleWriter console,
                                      ISbcMapper mapper,
                                      ISender sender,
                                      IReportWriter reportWriter) : AsyncCommand<ParseBlueprintSettings>
 {
-    private readonly ISbcParser<CubeGrid> _parser = parser;
-    private readonly IConsoleWriter _console = console;
-    private readonly ISbcMapper _mapper = mapper;
-    private readonly ISender _sender = sender;
-    private readonly IReportWriter _reportWriter = reportWriter;
+    private readonly ISbcParser<CubeGrid> parser = parser;
+    private readonly IConsoleWriter console = console;
+    private readonly ISbcMapper mapper = mapper;
+    private readonly ISender sender = sender;
+    private readonly IReportWriter reportWriter = reportWriter;
 
     public override async Task<int> ExecuteAsync(CommandContext context, ParseBlueprintSettings settings, CancellationToken cancellationToken)
     {
@@ -28,16 +29,16 @@ internal class ParseBlueprintCommand(ISbcParser<CubeGrid> parser,
         if (cubeBlocks == null || !cubeGrids.Any())
             return -1;
 
-        var blueprintCubeBlocks = _mapper.MapBlueprintCubeBlocks(cubeGrids);
+        var blueprintCubeBlocks = mapper.MapBlueprintCubeBlocks(cubeGrids);
         var blueprintCubeBlockResult = cubeBlocks.FindBlueprintCubeBlocks(blueprintCubeBlocks);
         var shipBluePrint = new ShipBlueprint(cubeGrids.First().DisplayName, cubeBlocks, blueprintCubeBlocks, blueprintCubeBlockResult);
 
-        var report = _reportWriter.CreateReport(shipBluePrint);
+        var report = reportWriter.CreateReport(shipBluePrint);
 
         if (settings.OutputToConsole)
         {
-            _console.Output("");
-            _console.Output(report);
+            console.Output("");
+            console.Output(report);
             return 0;
         }
 
@@ -62,18 +63,18 @@ internal class ParseBlueprintCommand(ISbcParser<CubeGrid> parser,
 
     private async Task<IEnumerable<CubeGrid>> GetCubeGrids(string path, CancellationToken cancellationToken)
     {
-        _console.Output("Parsing {0}", path);
-        var items = await _parser.ParseAsync(path, cancellationToken);
+        console.Output("Parsing {0}", path);
+        var items = await parser.ParseAsync(path, cancellationToken);
 
         if (items.IsFailed)
         {
-            _console.Error(items.Errors);
+            console.Error(items.Errors);
             return Enumerable.Empty<CubeGrid>();
         }
 
         if (!items.Value.Any())
         {
-            _console.Warning("No Cubegrids found...");
+            console.Warning("No Cubegrids found...");
             return Enumerable.Empty<CubeGrid>();
         }
 
@@ -82,11 +83,11 @@ internal class ParseBlueprintCommand(ISbcParser<CubeGrid> parser,
 
     private async Task<CubeBlockCollection?> GetCubeBlockCollection(CancellationToken cancellationToken)
     {
-        var cbs = await _sender.Send(new GetCubeBlocksQuery(), cancellationToken);
+        var cbs = await sender.Send(new GetCubeBlocksQuery(), cancellationToken);
 
         if (cbs.IsFailed)
         {
-            _console.Error(cbs.Errors);
+            console.Error(cbs.Errors);
             return null;
         }
 

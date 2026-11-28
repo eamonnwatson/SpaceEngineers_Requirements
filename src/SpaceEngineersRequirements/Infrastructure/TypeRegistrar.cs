@@ -1,34 +1,35 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using Spectre.Console.Cli;
 
 namespace SpaceEngineersRequirements.Infrastructure;
+
 internal class TypeRegistrar : ITypeRegistrar
 {
-    private readonly IServiceCollection _builder;
+    private readonly IServiceCollection builder;
 
     public TypeRegistrar(IServiceCollection builder)
     {
-        _builder = builder;
+        this.builder = builder;
     }
 
     public ITypeResolver Build()
     {
-        return new TypeResolver(_builder.BuildServiceProvider());
+        return new TypeResolver(builder.BuildServiceProvider());
     }
 
     public void Register(Type service, Type implementation)
     {
-        _builder.AddSingleton(service, implementation);
+        builder.AddSingleton(service, implementation);
     }
 
     public void RegisterInstance(Type service, object implementation)
     {
-        _builder.AddSingleton(service, implementation);
+        builder.AddSingleton(service, implementation);
     }
 
     public void RegisterLazy(Type service, Func<object> func)
     {
         ArgumentNullException.ThrowIfNull(func);
-        _builder.AddSingleton(service, (provider) => func());
+        builder.AddSingleton(service, (provider) => func());
     }
 }

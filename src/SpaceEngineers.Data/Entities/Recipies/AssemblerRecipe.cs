@@ -1,6 +1,7 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 
 namespace SpaceEngineers.Data.Entities.Recipies;
+
 [DebuggerDisplay("Assemblers = {Assemblers.Count}, Ingots = {Ingots.Count}, Refineries = {RefineriesThatCanCraftIngots.Count}")]
 public class AssemblerRecipe(List<ProductionCubeBlock> assembers)
 {

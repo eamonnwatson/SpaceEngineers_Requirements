@@ -1,10 +1,11 @@
-﻿using SpaceEngineers.Data.Entities.Blueprints;
+using SpaceEngineers.Data.Entities.Blueprints;
 using SpaceEngineers.Data.Shared;
 using SpaceEngineers.Parser.Interfaces;
 using SpaceEngineers.Parser.Models;
 using Entities = SpaceEngineers.Data.Entities;
 
 namespace SpaceEngineers.Parser.Mapper;
+
 internal class SbcMapper : ISbcMapper
 {
     public IEnumerable<Entities.PhysicalItem> MapAmmoMagazines(IEnumerable<AmmoMagazine> ammoMagazines)

@@ -1,4 +1,4 @@
-﻿using FluentResults;
+using FluentResults;
 using Microsoft.Extensions.Logging;
 using SpaceEngineers.Parser.Errors;
 using SpaceEngineers.Parser.Interfaces;
@@ -8,9 +8,10 @@ using System.Xml.Linq;
 using System.Xml.Serialization;
 
 namespace SpaceEngineers.Parser;
+
 public class SbcParser<TObject>(ILogger<SbcParser<TObject>> logger) : ISbcParser<TObject> where TObject : IModel
 {
-    private readonly ILogger<SbcParser<TObject>> _logger = logger;
+    private readonly ILogger<SbcParser<TObject>> logger = logger;
 
     public async Task<Result<IEnumerable<TObject>>> ParseAsync(string filename, CancellationToken cancellationToken = default)
     {
@@ -25,7 +26,7 @@ public class SbcParser<TObject>(ILogger<SbcParser<TObject>> logger) : ISbcParser
 
             objects.ForEach(o => o.FileName = filename);
 
-            _logger.LogDebug("{number} Items found...", objects.Count);
+            logger.LogDebug("{number} Items found...", objects.Count);
 
             return Result.Ok(objects.AsEnumerable());
         }

@@ -1,11 +1,12 @@
-﻿namespace SpaceEngineers.Data.Entities;
+namespace SpaceEngineers.Data.Entities;
+
 public class Blueprint : BaseItem
 {
-    private readonly List<PhysicalItemListItem> _prerequisites = [];
-    private readonly List<PhysicalItemListItem> _results = [];
+    private readonly List<PhysicalItemListItem> prerequisites = [];
+    private readonly List<PhysicalItemListItem> results = [];
     public decimal BaseProductionTimeInSeconds { get; private init; }
-    public IReadOnlyList<PhysicalItemListItem> Prerequisites { get => _prerequisites; }
-    public IReadOnlyList<PhysicalItemListItem> Results { get => _results; }
+    public IReadOnlyList<PhysicalItemListItem> Prerequisites { get => prerequisites; }
+    public IReadOnlyList<PhysicalItemListItem> Results { get => results; }
     public List<ProductionCubeBlock> ProductionCubeBlocks { get; private set; } = [];
     private Blueprint(Guid id, string? type, string typeId, string subTypeId, string displayName, string fileName,
                       decimal baseProductionTimeInSeconds)
@@ -17,13 +18,13 @@ public class Blueprint : BaseItem
     {
         //var newListItem = new PhysicalItemListItem(Guid.NewGuid(), quantity, item);
         var newListItem = new PhysicalItemListItem() { Quantity = quantity, Component = item };
-        _prerequisites.Add(newListItem);
+        prerequisites.Add(newListItem);
     }
     public void AddResult(decimal quantity, PhysicalItem item)
     {
         //var newListItem = new PhysicalItemListItem(Guid.NewGuid(), quantity, item);
         var newListItem = new PhysicalItemListItem() { Quantity = quantity, Component = item };
-        _results.Add(newListItem);
+        results.Add(newListItem);
     }
 
     public static Blueprint Create(string? type, string typeId, string subTypeId, string displayName, string fileName,

@@ -1,7 +1,8 @@
-﻿using SpaceEngineers.Parser.Interfaces;
+using SpaceEngineers.Parser.Interfaces;
 using System.Xml.Serialization;
 
 namespace SpaceEngineers.Parser.Models;
+
 public class CubeGrid : IModel
 {
     public string GridSizeEnum { get; set; } = string.Empty;

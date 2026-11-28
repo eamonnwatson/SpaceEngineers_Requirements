@@ -1,4 +1,5 @@
-﻿namespace SpaceEngineers.Data.Entities;
+namespace SpaceEngineers.Data.Entities;
+
 public abstract class Entity
 {
     public Guid Id { get; private init; }

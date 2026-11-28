@@ -1,21 +1,22 @@
-﻿using FluentResults;
+using FluentResults;
 using Microsoft.Extensions.Logging;
 using SpaceEngineers.Parser.Interfaces;
 using SpaceEngineers.Parser.Models;
 
 namespace SpaceEngineers.Parser;
+
 internal class SbcDataUtility(IEnumerable<IDataBuilder> dataBuilders, ILogger<SbcDataUtility> logger) : ISbcDataUtility
 {
-    private readonly IEnumerable<IDataBuilder> _dataBuilders = dataBuilders;
-    private readonly ILogger<SbcDataUtility> _logger = logger;
+    private readonly IEnumerable<IDataBuilder> dataBuilders = dataBuilders;
+    private readonly ILogger<SbcDataUtility> logger = logger;
 
     public async Task<Result<SBCData>> GetRawDataAsync(string spaceEngineersPath, CancellationToken token = default)
     {
         var sbcData = new SBCData();
 
-        foreach (var dataBuilder in _dataBuilders)
+        foreach (var dataBuilder in dataBuilders)
         {
-            _logger.LogDebug("Starting Databuilder : {databuilderName}", dataBuilder.GetType().Name);
+            logger.LogDebug("Starting Databuilder : {databuilderName}", dataBuilder.GetType().Name);
             var result = await dataBuilder.BuildDataAsync(sbcData, spaceEngineersPath, token);
 
             if (result.IsFailed)

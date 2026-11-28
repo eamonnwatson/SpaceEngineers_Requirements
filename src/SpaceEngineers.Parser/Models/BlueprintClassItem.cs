@@ -1,8 +1,9 @@
-﻿using SpaceEngineers.Parser.Interfaces;
+using SpaceEngineers.Parser.Interfaces;
 using System.Diagnostics;
 using System.Xml.Serialization;
 
 namespace SpaceEngineers.Parser.Models;
+
 [DebuggerDisplay("{Class,nq}")]
 public class BlueprintClassItem : IModel
 {

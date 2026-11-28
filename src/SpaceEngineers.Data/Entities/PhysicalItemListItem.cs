@@ -1,4 +1,4 @@
-﻿namespace SpaceEngineers.Data.Entities;
+namespace SpaceEngineers.Data.Entities;
 
 public class PhysicalItemListItem
 {

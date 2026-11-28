@@ -1,17 +1,18 @@
-﻿using Spectre.Console.Cli;
+using Spectre.Console.Cli;
 
 namespace SpaceEngineersRequirements.Infrastructure;
+
 internal class TypeResolver : ITypeResolver, IDisposable
 {
-    private readonly IServiceProvider _provider;
+    private readonly IServiceProvider provider;
 
     public TypeResolver(IServiceProvider provider)
     {
-        _provider = provider ?? throw new ArgumentNullException(nameof(provider));
+        provider = provider ?? throw new ArgumentNullException(nameof(provider));
     }
     public void Dispose()
     {
-        if (_provider is IDisposable disposable)
+        if (provider is IDisposable disposable)
             disposable.Dispose();
     }
 
@@ -20,7 +21,7 @@ internal class TypeResolver : ITypeResolver, IDisposable
         if (type == null)
             return null;
 
-        return _provider.GetService(type);
+        return provider.GetService(type);
     }
 
 }

@@ -1,4 +1,5 @@
-﻿namespace SpaceEngineers.Data.Shared;
+namespace SpaceEngineers.Data.Shared;
+
 public enum CubeSize
 {
     SMALL,

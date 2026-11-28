@@ -1,10 +1,11 @@
-﻿using FluentResults;
+using FluentResults;
 using SpaceEngineers.Application.Interfaces;
 using SpaceEngineers.Parser.Errors;
 using SpaceEngineers.Parser.Interfaces;
 using SpaceEngineers.Parser.Models;
 
 namespace SpaceEngineers.Parser.Builders;
+
 internal class CubeBlockBuilder : BuilderBase<CubeBlock>
 {
     private const string FILENAMEPATTERN = "CubeBlocks\\CubeBlocks*.sbc";

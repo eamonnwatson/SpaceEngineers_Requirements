@@ -1,9 +1,10 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using SpaceEngineers.Parser.Builders;
 using SpaceEngineers.Parser.Interfaces;
 using SpaceEngineers.Parser.Mapper;
 
 namespace SpaceEngineers.Parser.Setup;
+
 public static class DependencyInjectionSetup
 {
     public static IServiceCollection SetupParser(this IServiceCollection services)

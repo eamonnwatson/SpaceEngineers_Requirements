@@ -1,2 +1,3 @@
-﻿namespace SpaceEngineers.Persistence.Errors;
+namespace SpaceEngineers.Persistence.Errors;
+
 internal class SpaceEngineersPersistenceException(string? message, Exception? innerException) : Exception(message, innerException);

@@ -1,14 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SpaceEngineers.Application.Interfaces;
 using SpaceEngineers.Data.Entities;
 
 namespace SpaceEngineers.Persistence;
+
 public class ApplicationDbContext(DbContextOptions options) : DbContext(options), IUnitOfWork
 {
-    public DbSet<PhysicalItem> PhysicalItems { get; init; }
-    public DbSet<Blueprint> Blueprints { get; init; }
-    public DbSet<CubeBlock> CubeBlocks { get; init; }
-    public DbSet<ProductionCubeBlock> ProductionCubeBlocks { get; init; }
+    public required DbSet<PhysicalItem> PhysicalItems { get; init; }
+    public required DbSet<Blueprint> Blueprints { get; init; }
+    public required DbSet<CubeBlock> CubeBlocks { get; init; }
+    public required DbSet<ProductionCubeBlock> ProductionCubeBlocks { get; init; }
 
     public async Task PrepareDatabase()
     {

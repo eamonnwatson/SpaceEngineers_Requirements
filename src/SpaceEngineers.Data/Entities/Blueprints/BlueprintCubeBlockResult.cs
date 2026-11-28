@@ -1,6 +1,7 @@
-﻿using SpaceEngineers.Data.Collections;
+using SpaceEngineers.Data.Collections;
 
 namespace SpaceEngineers.Data.Entities.Blueprints;
+
 public class BlueprintCubeBlockResult(CubeBlockCollection foundBlocks)
 {
     public CubeBlockCollection Found { get; private init; } = foundBlocks;

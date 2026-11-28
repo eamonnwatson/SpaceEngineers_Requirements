@@ -1,15 +1,16 @@
-﻿using FluentResults;
+using FluentResults;
 using SpaceEngineers.Application.Interfaces;
 using Spectre.Console;
 
 namespace SpaceEngineersRequirements.Infrastructure;
+
 internal class SpectreConsoleWriter : IConsoleWriter
 {
-    private readonly IAnsiConsole _console;
+    private readonly IAnsiConsole console;
 
     public SpectreConsoleWriter()
     {
-        _console = AnsiConsole.Create(
+        console = AnsiConsole.Create(
             new AnsiConsoleSettings()
             {
                 ColorSystem = ColorSystemSupport.Detect,
@@ -19,7 +20,7 @@ internal class SpectreConsoleWriter : IConsoleWriter
 
     public void Error(string message)
     {
-        _console.MarkupLineInterpolated($"[red]Error: {message}[/]");
+        console.MarkupLineInterpolated($"[red]Error: {message}[/]");
     }
 
     public void Error(string message, params object?[] args)
@@ -45,12 +46,12 @@ internal class SpectreConsoleWriter : IConsoleWriter
     public void Exception(Exception exception)
     {
         Error("An Unhandled Exception has occured");
-        _console.WriteException(exception, ExceptionFormats.ShortenEverything);
+        console.WriteException(exception, ExceptionFormats.ShortenEverything);
     }
 
     public void Output(string message)
     {
-        _console.MarkupLine(message);
+        console.MarkupLine(message);
     }
 
     public void Output(string message, params object?[] args)
@@ -60,7 +61,7 @@ internal class SpectreConsoleWriter : IConsoleWriter
 
     public void Success(string message)
     {
-        _console.MarkupLineInterpolated($"[green]{message}[/]");
+        console.MarkupLineInterpolated($"[green]{message}[/]");
     }
 
     public void Success(string message, params object?[] args)
@@ -70,7 +71,7 @@ internal class SpectreConsoleWriter : IConsoleWriter
 
     public void Warning(string message)
     {
-        _console.MarkupLineInterpolated($"[yellow]{message}[/]");
+        console.MarkupLineInterpolated($"[yellow]{message}[/]");
     }
 
     public void Warning(string message, params object?[] args)
