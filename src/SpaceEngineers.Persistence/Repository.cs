@@ -8,8 +8,6 @@ namespace SpaceEngineers.Persistence;
 
 internal class Repository(ApplicationDbContext context) : IRepository
 {
-    private readonly ApplicationDbContext context = context;
-
     public IUnitOfWork UnitOfWork { get => context; }
 
     public async Task<Result<IReadOnlyCollection<Blueprint>>> GetBlueprints()
@@ -30,10 +28,13 @@ internal class Repository(ApplicationDbContext context) : IRepository
     {
         try
         {
-            var pcb = await context.ProductionCubeBlocks.AsSplitQuery().ToListAsync();
-            var cb = await context.CubeBlocks.AsSplitQuery().Where(c => c.GetType() != typeof(ProductionCubeBlock)).ToListAsync();
-
-            return cb.Concat(pcb).OrderBy(cb => cb.TypeId).ThenBy(cb => cb.SubTypeId).ToList();
+            // Identity resolution is required: recipe calculations compare PhysicalItem instances by reference.
+            return await context.CubeBlocks
+                .AsNoTrackingWithIdentityResolution()
+                .AsSplitQuery()
+                .OrderBy(cb => cb.TypeId)
+                .ThenBy(cb => cb.SubTypeId)
+                .ToListAsync();
         }
         catch (DbException ex)
         {

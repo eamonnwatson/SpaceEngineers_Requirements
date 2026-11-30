@@ -10,10 +10,11 @@ public static class DependencyInjectionSetup
     {
         services.AddDbContext<ApplicationDbContext>(opt =>
         {
-            opt.UseSqlite("Data Source=requirements.db");
+            opt.UseSqlite($"Data Source={Path.Combine(AppContext.BaseDirectory, "requirements.db")}");
+#if DEBUG
             opt.EnableDetailedErrors();
             opt.EnableSensitiveDataLogging();
-
+#endif
         });
         services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<ApplicationDbContext>());
         services.AddScoped<IRepository, Repository>();

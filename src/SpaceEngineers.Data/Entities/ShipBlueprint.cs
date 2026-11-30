@@ -1,3 +1,4 @@
+using FluentResults;
 using SpaceEngineers.Data.Collections;
 using SpaceEngineers.Data.Entities.Blueprints;
 using SpaceEngineers.Data.Entities.Recipies;
@@ -7,6 +8,10 @@ namespace SpaceEngineers.Data.Entities;
 
 public class ShipBlueprint
 {
+    private const string STONE_TO_INGOT_SUBTYPE = "StoneOreToIngot";
+    private const string INGOT_TYPE = "Ingot";
+    private const string GRAVEL_SUBTYPE = "Stone";
+
     public string GridName { get; private init; }
     public AssemblerEfficiency AssemblerEfficiency { get; private init; }
     public CubeBlockCollection AllSpaceEngineersCubeBlocks { get; private init; }
@@ -15,10 +20,10 @@ public class ShipBlueprint
     public CubeBlockCollection FoundBlocks { get; private init; }
     public IReadOnlyCollection<BlueprintCubeBlock> NotFoundBlocks { get; private init; }
     public IReadOnlyCollection<PhysicalItemListItem> ComponentsNeeded { get; private init; }
-    public AssemblerRecipe AssemblerRecipe { get; private init; }
-    public List<RefineryRecipe> RefineryRecipes { get; private init; }
+    public AssemblerRecipe AssemblerRecipe { get; private set; } = default!;
+    public List<RefineryRecipe> RefineryRecipes { get; private set; } = [];
 
-    public ShipBlueprint(string gridName, CubeBlockCollection allSpaceEngineersBlocks, IEnumerable<BlueprintCubeBlock> shipBlocks, BlueprintCubeBlockResult blueprintCubeBlockResult, AssemblerEfficiency assemblerEfficiency = AssemblerEfficiency.x3)
+    private ShipBlueprint(string gridName, CubeBlockCollection allSpaceEngineersBlocks, IEnumerable<BlueprintCubeBlock> shipBlocks, BlueprintCubeBlockResult blueprintCubeBlockResult, AssemblerEfficiency assemblerEfficiency)
     {
         GridName = gridName;
         AssemblerEfficiency = assemblerEfficiency;
@@ -28,161 +33,172 @@ public class ShipBlueprint
         NotFoundBlocks = blueprintCubeBlockResult.NotFound.ToList();
         ComponentsNeeded = FoundBlocks.GetComponents().ToList();
         ProductionBlocks = AllSpaceEngineersCubeBlocks.GetProductionCubeBlocks().ToList();
-        AssemblerRecipe = GetAssemberRequiredToCraftComponents(ComponentsNeeded);
-        RefineryRecipes = GetRefineryRecipies(AssemblerRecipe);
     }
 
-    private static List<RefineryRecipe> GetRefineryRecipies(AssemblerRecipe recipe)
+    public static Result<ShipBlueprint> Create(string gridName, CubeBlockCollection allSpaceEngineersBlocks, IEnumerable<BlueprintCubeBlock> shipBlocks, BlueprintCubeBlockResult blueprintCubeBlockResult, AssemblerEfficiency assemblerEfficiency = AssemblerEfficiency.x3)
     {
+        var blueprint = new ShipBlueprint(gridName, allSpaceEngineersBlocks, shipBlocks, blueprintCubeBlockResult, assemblerEfficiency);
+
+        var assemblerRecipe = blueprint.CreateAssemblerRecipe();
+        if (assemblerRecipe.IsFailed)
+            return assemblerRecipe.ToResult();
+        blueprint.AssemblerRecipe = assemblerRecipe.Value;
+
+        var refineryRecipes = GetRefineryRecipes(blueprint.AssemblerRecipe);
+        if (refineryRecipes.IsFailed)
+            return refineryRecipes.ToResult();
+        blueprint.RefineryRecipes = refineryRecipes.Value;
+
+        return blueprint;
+    }
+
+    private static Result<List<RefineryRecipe>> GetRefineryRecipes(AssemblerRecipe recipe)
+    {
+        if (recipe.Ingots.Count == 0)
+            return new List<RefineryRecipe>();
+
+        if (recipe.RefineriesThatCanCraftIngots.Count == 0)
+            return Result.Fail("No single refinery can produce all of the required ingots.");
 
         var output = new List<RefineryRecipe>();
         foreach (var refinery in recipe.RefineriesThatCanCraftIngots)
         {
-            var ingots = new List<PhysicalItemListItem>(recipe.Ingots);
+            var stone = GetStone(recipe.Ingots, refinery);
+            var ores = GetOres([.. recipe.Ingots], refinery);
+            if (ores.IsFailed)
+                return ores.ToResult();
 
-            PhysicalItemListItem stoneList = GetStone(ingots, refinery);
-            List<PhysicalItemListItem> oreList = GetOres(ingots, refinery);
-
-            output.Add(new RefineryRecipe(refinery) { Ores = oreList, Stone = stoneList });
+            output.Add(new RefineryRecipe(refinery) { Ores = ores.Value, Stone = stone });
         }
 
-        output[0].Distinct = true;
-
-        if (output.Count > 1)
+        List<RefineryRecipe> distinctRefinery = [];
+        foreach (var item in output)
         {
-            List<RefineryRecipe> distinctRefinery = [output[0]];
-
-            foreach (var item in output.GetRange(1, output.Count - 1))
+            if (!distinctRefinery.Any(d => d.Refinery.Blueprints.SequenceEqual(item.Refinery.Blueprints)))
             {
-                if (!CheckRecipe(item, distinctRefinery))
-                {
-                    item.Distinct = true;
-                    distinctRefinery.Add(item);
-                }
+                item.Distinct = true;
+                distinctRefinery.Add(item);
             }
         }
 
         return output;
-
     }
 
-    private static bool CheckRecipe(RefineryRecipe refinery, List<RefineryRecipe> distinctRefinery)
+    private static PhysicalItemListItem? GetStone(IEnumerable<PhysicalItemListItem> ingots, ProductionCubeBlock refinery)
     {
-        foreach (var item in distinctRefinery)
-        {
-            if (item.Refinery.Blueprints.Count == refinery.Refinery.Blueprints.Count &&
-                    item.Refinery.Blueprints.SequenceEqual(refinery.Refinery.Blueprints))
-                return true;
-        }
-
-        return false;
-    }
-
-    private static PhysicalItemListItem GetStone(List<PhysicalItemListItem> ingots, ProductionCubeBlock refinery)
-    {
-        var oreList = new List<PhysicalItemListItem>();
+        PhysicalItemListItem? max = null;
 
         foreach (var ingotListItem in ingots)
         {
-            var bp = refinery.GetBlueprintsToCraftIngots(ingotListItem.Component).FirstOrDefault(bp => bp.SubTypeId.Contains("StoneOreToIngot", StringComparison.InvariantCultureIgnoreCase));
+            var bp = refinery.GetBlueprintsToCraftIngots(ingotListItem.Component)
+                .FirstOrDefault(bp => IsStoneBlueprint(bp));
             if (bp is null)
                 continue;
 
-
-            var qty = ingotListItem.Quantity / bp.Results[0].Quantity;
-            var ores = bp.Prerequisites.Select(p => new PhysicalItemListItem() { Quantity = p.Quantity * qty, Component = p.Component });
-            oreList.AddRange(ores);
+            var result = bp.Results.First(r => r.Component == ingotListItem.Component);
+            var qty = ingotListItem.Quantity / result.Quantity;
+            foreach (var p in bp.Prerequisites)
+            {
+                var needed = p.Quantity * qty;
+                if (max is null || needed > max.Quantity)
+                    max = new PhysicalItemListItem() { Quantity = needed, Component = p.Component };
+            }
         }
 
-        return oreList.MaxBy(a => a.Quantity)!;
+        return max;
     }
 
-    private static List<PhysicalItemListItem> GetOres(List<PhysicalItemListItem> ingots, ProductionCubeBlock refinery)
+    private static Result<List<PhysicalItemListItem>> GetOres(List<PhysicalItemListItem> ingots, ProductionCubeBlock refinery)
     {
         var oreList = new List<PhysicalItemListItem>();
 
         // checks to see if Gravel is included in Recipe and if so gathers the amount of stone needed for it.
         // Also removes ingot amounts of Iron/Nickel/Silicone based on stone needed since that will be refined into those ingots on top of gravel
-        PhysicalItemListItem? gravel = GetGravel(ingots, refinery);
+        var gravel = GetGravel(ingots, refinery);
+        if (gravel.IsFailed)
+            return gravel.ToResult();
 
         foreach (var ingotListItem in ingots)
         {
-            var bp = refinery.GetBlueprintsToCraftIngots(ingotListItem.Component).Where(bp => !bp.SubTypeId.Contains("StoneOreToIngot", StringComparison.InvariantCultureIgnoreCase));
-            if (bp is null)
+            var bps = refinery.GetBlueprintsToCraftIngots(ingotListItem.Component).Where(bp => !IsStoneBlueprint(bp)).ToList();
+            if (bps.Count == 0)
                 continue;
 
-            if (bp.Count() != 1)
-                throw new Exception("CRAP");
+            if (bps.Count != 1)
+                return Result.Fail($"Refinery '{refinery.DisplayName}' has {bps.Count} non-stone blueprints producing '{ingotListItem.Component.DisplayName}'.");
 
-            var qty = ingotListItem.Quantity / bp.First().Results[0].Quantity;
-            var ores = bp.First().Prerequisites.Select(p => new PhysicalItemListItem() { Quantity = p.Quantity * qty, Component = p.Component });
-            oreList.AddRange(ores);
+            var bp = bps[0];
+            var result = bp.Results.First(r => r.Component == ingotListItem.Component);
+            var qty = ingotListItem.Quantity / result.Quantity;
+            oreList.AddRange(bp.Prerequisites.Select(p => new PhysicalItemListItem() { Quantity = p.Quantity * qty, Component = p.Component }));
         }
 
-        if (gravel is not null)
-            oreList.Add(gravel);
+        if (gravel.Value is not null)
+            oreList.Add(gravel.Value);
 
-        return oreList.Where(a => a.Quantity > 0).OrderByDescending(a => a.Quantity).ToList();
+        return oreList
+            .Where(a => a.Quantity > 0)
+            .GroupBy(a => a.Component)
+            .Select(g => new PhysicalItemListItem() { Component = g.Key, Quantity = g.Sum(p => p.Quantity) })
+            .OrderByDescending(a => a.Quantity)
+            .ToList();
     }
 
-    private static PhysicalItemListItem? GetGravel(List<PhysicalItemListItem> ingots, ProductionCubeBlock refinery)
+    private static Result<PhysicalItemListItem?> GetGravel(List<PhysicalItemListItem> ingots, ProductionCubeBlock refinery)
     {
-        var gravel = ingots.FirstOrDefault(i => i.Component.DisplayName == "Gravel");
+        var gravel = ingots.FirstOrDefault(i => IsGravel(i.Component));
+        if (gravel is null)
+            return Result.Ok<PhysicalItemListItem?>(null);
 
-        if (gravel is not null)
+        ingots.Remove(gravel);
+        var bps = refinery.GetBlueprintsToCraftIngots(gravel.Component).ToList();
+
+        if (bps.Count != 1)
+            return Result.Fail($"Refinery '{refinery.DisplayName}' has {bps.Count} blueprints producing gravel; expected exactly one.");
+
+        var bp = bps[0];
+        if (bp.Prerequisites.Count == 0)
+            return Result.Fail($"Gravel blueprint '{bp.SubTypeId}' has no prerequisites.");
+
+        var input = bp.Prerequisites[0];
+        var gravelResult = bp.Results.First(r => r.Component == gravel.Component);
+        var runs = gravel.Quantity / gravelResult.Quantity;
+        var stone = new PhysicalItemListItem() { Component = input.Component, Quantity = input.Quantity * runs };
+
+        foreach (var byProduct in bp.Results.Where(r => r.Component != gravel.Component))
         {
-            ingots.Remove(gravel);
-            var bp = refinery.GetBlueprintsToCraftIngots(gravel.Component);
+            var index = ingots.FindIndex(a => a.Component == byProduct.Component);
+            if (index < 0)
+                continue;
 
-            if (bp.Count() != 1)
-                throw new Exception("CRAP");
-
-            var stone = bp.First().Prerequisites.Select(p => new PhysicalItemListItem() { Component = p.Component, Quantity = p.Quantity * gravel.Quantity / bp.First().Results.First(r => r.Component == gravel.Component).Quantity }).First();
-            var stoneToIngots = bp.First().Results.Select(p => new PhysicalItemListItem() { Component = p.Component, Quantity = stone.Quantity / bp.First().Prerequisites[0].Quantity * p.Quantity }).Where(a => a.Component.SubTypeId != "Stone");
-
-            foreach (var item in stoneToIngots)
-            {
-                var ingot = ingots.First(a => a.Component == item.Component);
-                ingots.Remove(ingot);
-                ingots.Add(new PhysicalItemListItem() { Quantity = Math.Max(0, ingot.Quantity - item.Quantity), Component = ingot.Component });
-            }
+            var ingot = ingots[index];
+            ingots[index] = new PhysicalItemListItem() { Quantity = Math.Max(0, ingot.Quantity - byProduct.Quantity * runs), Component = ingot.Component };
         }
 
-        return gravel;
+        return Result.Ok<PhysicalItemListItem?>(stone);
     }
 
-    private List<ProductionCubeBlock> GetRefineriesNeededToCraftIngots(IReadOnlyCollection<PhysicalItemListItem> ingotsNeeded)
-    {
-        var refineryList = ProductionBlocks.ToList();
+    private static bool IsStoneBlueprint(Blueprint bp)
+        => bp.SubTypeId.Contains(STONE_TO_INGOT_SUBTYPE, StringComparison.InvariantCultureIgnoreCase);
 
-        foreach (var ingotListItem in ingotsNeeded)
+    private static bool IsGravel(PhysicalItem item)
+        => item.TypeId.EndsWith(INGOT_TYPE, StringComparison.Ordinal) && item.SubTypeId == GRAVEL_SUBTYPE;
+
+    private List<ProductionCubeBlock> GetProductionBlocksThatCanCreate(IReadOnlyCollection<PhysicalItemListItem> items)
+        => ProductionBlocks.Where(pb => items.All(i => pb.CanCreateComponent(i.Component))).ToList();
+
+    private Result<AssemblerRecipe> CreateAssemblerRecipe()
+    {
+        var assemblers = GetProductionBlocksThatCanCreate(ComponentsNeeded);
+        if (assemblers.Count == 0)
+            return Result.Fail("No single assembler can produce all of the required components.");
+
+        var ingots = GetIngotsNeededToCraftComponents(ComponentsNeeded, assemblers[0]);
+        return new AssemblerRecipe(assemblers)
         {
-            var pb = ProductionBlocks.Where(c => c.CanCreateComponent(ingotListItem.Component));
-            refineryList = refineryList.Intersect(pb).ToList();
-        }
-
-        return refineryList;
-    }
-
-    private AssemblerRecipe GetAssemberRequiredToCraftComponents(IReadOnlyCollection<PhysicalItemListItem> componentsNeeded)
-    {
-        var prodBlocks = ProductionBlocks.ToList();
-
-        foreach (var component in componentsNeeded)
-        {
-            var pb = ProductionBlocks.Where(c => c.CanCreateComponent(component.Component));
-            prodBlocks = prodBlocks.Intersect(pb).ToList();
-        }
-
-        return CreateAssemberRecipe(prodBlocks);
-    }
-
-    private AssemblerRecipe CreateAssemberRecipe(List<ProductionCubeBlock> pbs)
-    {
-        var recipe = new AssemblerRecipe(pbs) { Ingots = GetIngotsNeededToCraftComponents(ComponentsNeeded, pbs.First()) };
-        recipe.RefineriesThatCanCraftIngots = GetRefineriesNeededToCraftIngots(recipe.Ingots);
-
-        return recipe;
+            Ingots = ingots,
+            RefineriesThatCanCraftIngots = GetProductionBlocksThatCanCreate(ingots)
+        };
     }
 
     private List<PhysicalItemListItem> GetIngotsNeededToCraftComponents(IEnumerable<PhysicalItemListItem> componentList, ProductionCubeBlock productionCubeBlock)
@@ -195,10 +211,9 @@ public class ShipBlueprint
             if (bp is null)
                 continue;
 
-            //Assume one result for each blueprint
-            var qty = componentItem.Quantity / bp.Results[0].Quantity;
-            var ingots = bp.Prerequisites.Select(p => new PhysicalItemListItem() { Quantity = p.Quantity * qty / ((decimal)AssemblerEfficiency), Component = p.Component });
-            ingotList.AddRange(ingots);
+            var result = bp.Results.First(r => r.Component == componentItem.Component);
+            var qty = componentItem.Quantity / result.Quantity;
+            ingotList.AddRange(bp.Prerequisites.Select(p => new PhysicalItemListItem() { Quantity = p.Quantity * qty / ((decimal)AssemblerEfficiency), Component = p.Component }));
         }
 
         return ingotList
@@ -206,6 +221,5 @@ public class ShipBlueprint
             .Select(g => new PhysicalItemListItem() { Component = g.Key, Quantity = g.Sum(p => p.Quantity) })
             .OrderByDescending(p => p.Quantity)
             .ToList();
-
     }
 }

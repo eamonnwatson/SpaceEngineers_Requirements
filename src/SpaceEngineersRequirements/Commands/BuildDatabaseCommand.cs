@@ -14,14 +14,9 @@ internal class BuildDatabaseCommand(ISbcDataUtility dataUtility,
                             IConsoleWriter console,
                             ISbcMapper mapper,
                             ISpaceEngineersLocator locator,
-                            ISender sender) : AsyncCommand<BuildDatabaseSettings>
+                            ISender sender,
+                            IUnitOfWork unitOfWork) : AsyncCommand<BuildDatabaseSettings>
 {
-    private readonly ISbcDataUtility dataUtility = dataUtility;
-    private readonly IConsoleWriter console = console;
-    private readonly ISbcMapper mapper = mapper;
-    private readonly ISpaceEngineersLocator locator = locator;
-    private readonly ISender sender = sender;
-
     private const string SPACE_ENGINEERS_CONTENT_FOLDER = "content\\data";
 
     public override async Task<int> ExecuteAsync(CommandContext context, BuildDatabaseSettings settings, CancellationToken cancellationToken)
@@ -59,9 +54,25 @@ internal class BuildDatabaseCommand(ISbcDataUtility dataUtility,
         var blocks = mapper.MapCubeBlocks(result.Value, pi, bp);
 
         await sender.Send(new ResetDatabaseCommand(), cancellationToken);
-        await sender.Send(new SavePhysicalItemsRequest(pi), cancellationToken);
-        await sender.Send(new SaveBlueprintRequest(bp), cancellationToken);
-        await sender.Send(new SaveCubeBlocksRequest(blocks), cancellationToken);
+
+        var save = await unitOfWork.ExecuteInTransactionAsync(async token =>
+        {
+            var r = await sender.Send(new SavePhysicalItemsRequest(pi), token);
+            if (r.IsFailed)
+                return r;
+
+            r = await sender.Send(new SaveBlueprintRequest(bp), token);
+            if (r.IsFailed)
+                return r;
+
+            return await sender.Send(new SaveCubeBlocksRequest(blocks), token);
+        }, cancellationToken);
+
+        if (save.IsFailed)
+        {
+            console.Error(save.Errors);
+            return -1;
+        }
 
         console.Success("Database Update Completed");
         return 0;

@@ -7,9 +7,6 @@ namespace SpaceEngineers.Parser;
 
 internal class SbcDataUtility(IEnumerable<IDataBuilder> dataBuilders, ILogger<SbcDataUtility> logger) : ISbcDataUtility
 {
-    private readonly IEnumerable<IDataBuilder> dataBuilders = dataBuilders;
-    private readonly ILogger<SbcDataUtility> logger = logger;
-
     public async Task<Result<SBCData>> GetRawDataAsync(string spaceEngineersPath, CancellationToken token = default)
     {
         var sbcData = new SBCData();
@@ -30,18 +27,23 @@ internal class SbcDataUtility(IEnumerable<IDataBuilder> dataBuilders, ILogger<Sb
 
     private static void UpdateDisplayNames(SBCData data)
     {
-        UpdateItems(data.AmmoMagazines, data.Localizations);
-        UpdateItems(data.Components, data.Localizations);
-        UpdateItems(data.CubeBlocks, data.Localizations);
-        UpdateItems(data.Blueprints, data.Localizations);
-        UpdateItems(data.BlueprintClasss, data.Localizations);
-        UpdateItems(data.PhysicalItems, data.Localizations);
+        var localizations = new Dictionary<string, string>();
+        foreach (var l in data.Localizations)
+            localizations.TryAdd(l.Name, l.Value);
+
+        UpdateItems(data.AmmoMagazines, localizations);
+        UpdateItems(data.Components, localizations);
+        UpdateItems(data.CubeBlocks, localizations);
+        UpdateItems(data.Blueprints, localizations);
+        UpdateItems(data.BlueprintClasss, localizations);
+        UpdateItems(data.PhysicalItems, localizations);
     }
-    private static void UpdateItems(IReadOnlyList<IModel> models, IReadOnlyList<Localization> localizations)
+    private static void UpdateItems(IReadOnlyList<IModel> models, Dictionary<string, string> localizations)
     {
         foreach (var model in models)
         {
-            model.DisplayName = localizations.FirstOrDefault(l => l.Name == model.DisplayName)?.Value ?? string.Empty;
+            if (localizations.TryGetValue(model.DisplayName, out var value))
+                model.DisplayName = value;
         }
     }
 

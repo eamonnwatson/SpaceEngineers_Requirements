@@ -7,7 +7,6 @@ namespace SpaceEngineers.Application.Queries.CubeBlock;
 
 public class GetCubeBlocksQueryHandler(IRepository repository) : IRequestHandler<GetCubeBlocksQuery, Result<CubeBlockCollection>>
 {
-    private readonly IRepository repository = repository;
     public async Task<Result<CubeBlockCollection>> Handle(GetCubeBlocksQuery request, CancellationToken cancellationToken)
     {
         var cubes = await repository.GetCubeBlocks();

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
 	<AssemblyVersion>2.0.128.23341</AssemblyVersion>
@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="SpaceEngineers.Tests" />
     <ProjectReference Include="..\SpaceEngineers.Application\SpaceEngineers.Application.csproj" />
   </ItemGroup>
 

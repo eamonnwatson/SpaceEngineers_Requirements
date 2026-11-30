@@ -1,8 +1,12 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <AssemblyVersion>2.0.31.23341</AssemblyVersion>
     <FileVersion>2.0.31.23341</FileVersion>
   </PropertyGroup>
+
+  <ItemGroup>
+	<PackageReference Include="FluentResults" />
+  </ItemGroup>
 
 </Project>

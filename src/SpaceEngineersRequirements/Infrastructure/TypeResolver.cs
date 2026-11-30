@@ -1,23 +1,30 @@
+using Microsoft.Extensions.DependencyInjection;
 using Spectre.Console.Cli;
 
 namespace SpaceEngineersRequirements.Infrastructure;
 
-internal class TypeResolver(IServiceProvider provider) : ITypeResolver, IDisposable
+internal sealed class TypeResolver : ITypeResolver, IDisposable
 {
-    private readonly IServiceProvider provider = provider ?? throw new ArgumentNullException(nameof(provider));
+	private readonly ServiceProvider provider;
+	private readonly IServiceScope scope;
 
-    public void Dispose()
-    {
-        if (provider is IDisposable disposable)
-            disposable.Dispose();
-    }
+	public TypeResolver(ServiceProvider provider)
+	{
+		this.provider = provider ?? throw new ArgumentNullException(nameof(provider));
+		scope = provider.CreateScope();
+	}
 
-    public object? Resolve(Type? type)
-    {
-        if (type == null)
-            return null;
+	public void Dispose()
+	{
+		scope.Dispose();
+		provider.Dispose();
+	}
 
-        return provider.GetService(type);
-    }
+	public object? Resolve(Type? type)
+	{
+		if (type == null)
+			return null;
 
+		return scope.ServiceProvider.GetService(type);
+	}
 }

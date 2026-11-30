@@ -97,6 +97,9 @@ internal class ReportWriter() : IReportWriter
                 sb.AppendLine($"{item.Quantity,-10:n0} {item.Component.DisplayName}");
             }
             sb.AppendLine();
+            if (refinery.Stone is null)
+                continue;
+
             sb.AppendLine("Stone Needed for All Silicon/Nickel/Iron Requirements");
             sb.AppendLine("** ONLY IF YOU DO NOT WISH TO MINE SILICON/NICKEL/IRON");
             sb.AppendLine(new string('-', 20));

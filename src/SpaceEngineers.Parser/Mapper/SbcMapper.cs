@@ -31,6 +31,8 @@ internal class SbcMapper : ISbcMapper
 
     public IEnumerable<Entities.Blueprint> MapBlueprints(IEnumerable<Blueprint> blueprints, IEnumerable<Entities.PhysicalItem> physicalItems)
     {
+        var itemLookup = BuildItemLookup(physicalItems);
+
         return blueprints
             .Select(b =>
             {
@@ -44,21 +46,21 @@ internal class SbcMapper : ISbcMapper
 
                 foreach (var item in b.Prerequisites)
                 {
-                    var pre = GetItem(item, physicalItems);
+                    var pre = GetItem(item);
                     if (pre is not null)
                         bp.AddPrerequisite(item.Amount, pre);
                 }
 
                 foreach (var item in b.Results)
                 {
-                    var res = GetItem(item, physicalItems);
+                    var res = GetItem(item);
                     if (res is not null)
                         bp.AddResult(item.Amount, res);
                 }
 
                 if (b.Result is not null)
                 {
-                    var res = GetItem(b.Result, physicalItems);
+                    var res = GetItem(b.Result);
                     if (res is not null)
                         bp.AddResult(b.Result.Amount, res);
                 }
@@ -67,9 +69,17 @@ internal class SbcMapper : ISbcMapper
             })
             .ToList();
 
-        Entities.PhysicalItem? GetItem(Models.BlueprintItem item, IEnumerable<Entities.PhysicalItem> physicalItems)
-            => physicalItems.FirstOrDefault(p => p.TypeId == item.TypeId && p.SubTypeId == item.SubtypeId);
+        Entities.PhysicalItem? GetItem(Models.BlueprintItem item)
+            => itemLookup.GetValueOrDefault((item.TypeId, item.SubtypeId));
 
+    }
+
+    private static Dictionary<(string TypeId, string SubTypeId), Entities.PhysicalItem> BuildItemLookup(IEnumerable<Entities.PhysicalItem> physicalItems)
+    {
+        var lookup = new Dictionary<(string, string), Entities.PhysicalItem>();
+        foreach (var item in physicalItems)
+            lookup.TryAdd((item.TypeId, item.SubTypeId), item);
+        return lookup;
     }
 
     public IEnumerable<Entities.PhysicalItem> MapComponents(IEnumerable<Component> components)
@@ -91,6 +101,11 @@ internal class SbcMapper : ISbcMapper
 
     public IEnumerable<Entities.CubeBlock> MapCubeBlocks(SBCData data, IEnumerable<Entities.PhysicalItem> physicalItems, IEnumerable<Entities.Blueprint> blueprints)
     {
+        var itemLookup = BuildItemLookup(physicalItems);
+        var classEntries = data.BlueprintClassEntries
+            .ToLookup(e => e.Class, e => e.BlueprintSubtypeId, StringComparer.InvariantCultureIgnoreCase);
+        var blueprintList = blueprints as IReadOnlyCollection<Entities.Blueprint> ?? blueprints.ToList();
+
         return data.CubeBlocks
             .Select(cb =>
             {
@@ -111,8 +126,8 @@ internal class SbcMapper : ISbcMapper
                         cb.RefineSpeed,
                         cb.MaterialEfficiency);
 
-                    var blueprintClasses = cb.BlueprintClasses.SelectMany(bpc => data.BlueprintClassEntries.Where(b => b.Class.Equals(bpc.Class, StringComparison.InvariantCultureIgnoreCase)));
-                    var bps = blueprints.Where(bp => blueprintClasses.Any(bpc => bpc.BlueprintSubtypeId == bp.SubTypeId));
+                    var subtypeIds = cb.BlueprintClasses.SelectMany(bpc => classEntries[bpc.Class]).ToHashSet();
+                    var bps = blueprintList.Where(bp => subtypeIds.Contains(bp.SubTypeId));
 
                     foreach (var bp in bps)
                     {
@@ -135,20 +150,20 @@ internal class SbcMapper : ISbcMapper
                         cb.PCU);
                 }
 
+                // CriticalComponent.Count is the zero-based occurrence of the subtype that is critical
+                var criticalRemaining = cb.CriticalComponent?.Count ?? -1;
                 foreach (var item in cb.Components)
                 {
-                    bool isCritial = false;
-                    if (cb.CriticalComponent is not null && cb.CriticalComponent.Subtype == item.Subtype)
+                    bool isCritical = false;
+                    if (criticalRemaining >= 0 && cb.CriticalComponent!.Subtype == item.Subtype)
                     {
-                        if (cb.CriticalComponent.Count == 0)
-                            isCritial = true;
-                        else
-                            cb.CriticalComponent.Count--;
+                        isCritical = criticalRemaining == 0;
+                        criticalRemaining--;
                     }
 
-                    var component = physicalItems.FirstOrDefault(pi => pi.TypeId == "Component" && pi.SubTypeId == item.Subtype);
+                    var component = itemLookup.GetValueOrDefault(("Component", item.Subtype));
                     if (component is not null)
-                        cubeBlock.AddComponent(item.Count, component, isCritial);
+                        cubeBlock.AddComponent(item.Count, component, isCritical);
                 }
 
                 return cubeBlock;

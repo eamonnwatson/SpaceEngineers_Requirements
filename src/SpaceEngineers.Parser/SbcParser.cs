@@ -11,7 +11,6 @@ namespace SpaceEngineers.Parser;
 
 public class SbcParser<TObject>(ILogger<SbcParser<TObject>> logger) : ISbcParser<TObject> where TObject : IModel
 {
-    private readonly ILogger<SbcParser<TObject>> logger = logger;
 
     public async Task<Result<IEnumerable<TObject>>> ParseAsync(string filename, CancellationToken cancellationToken = default)
     {
