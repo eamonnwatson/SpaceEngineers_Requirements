@@ -8,6 +8,7 @@ internal class CubeBlockConfiguration : IEntityTypeConfiguration<CubeBlock>
 {
     public void Configure(EntityTypeBuilder<CubeBlock> builder)
     {
+        builder.HasMany(e => e.Components).WithOne().HasForeignKey("CubeBlockId");
         builder.Navigation(e => e.Components).AutoInclude();
     }
 }

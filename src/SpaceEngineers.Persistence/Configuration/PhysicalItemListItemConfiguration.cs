@@ -8,6 +8,8 @@ internal class PhysicalItemListItemConfiguration : IEntityTypeConfiguration<Phys
 {
     public void Configure(EntityTypeBuilder<PhysicalItemListItem> builder)
     {
+        builder.ToTable("PhysicalItemListItems");
+        builder.HasOne(e => e.Component).WithMany().HasForeignKey("ComponentId");
         builder.Navigation(e => e.Component).AutoInclude();
     }
 }
