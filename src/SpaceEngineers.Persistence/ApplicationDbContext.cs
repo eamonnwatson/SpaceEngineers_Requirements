@@ -2,6 +2,8 @@ using FluentResults;
 using Microsoft.EntityFrameworkCore;
 using SpaceEngineers.Application.Interfaces;
 using SpaceEngineers.Data.Entities;
+using SpaceEngineers.Data.Views;
+using SpaceEngineers.Persistence.Views;
 using System.Data.Common;
 
 namespace SpaceEngineers.Persistence;
@@ -12,11 +14,20 @@ public class ApplicationDbContext(DbContextOptions options) : DbContext(options)
     public required DbSet<Blueprint> Blueprints { get; init; }
     public required DbSet<CubeBlock> CubeBlocks { get; init; }
     public required DbSet<ProductionCubeBlock> ProductionCubeBlocks { get; init; }
+    public required DbSet<BlockComponentView> BlockComponentsView { get; init; }
+    public required DbSet<BlueprintRecipeView> BlueprintRecipesView { get; init; }
+    public required DbSet<ProducerBlueprintView> ProducerBlueprintsView { get; init; }
+    public required DbSet<BlockTotalsView> BlockTotalsView { get; init; }
+    public required DbSet<ComponentToIngotView> ComponentToIngotView { get; init; }
+    public required DbSet<ItemUsageView> ItemUsageView { get; init; }
 
     public async Task PrepareDatabase()
     {
         await Database.EnsureDeletedAsync();
         await Database.EnsureCreatedAsync();
+
+        foreach (var sql in ViewDefinitions.All)
+            await Database.ExecuteSqlRawAsync(sql);
     }
 
     public async Task<Result> ExecuteInTransactionAsync(Func<CancellationToken, Task<Result>> work, CancellationToken cancellationToken = default)
