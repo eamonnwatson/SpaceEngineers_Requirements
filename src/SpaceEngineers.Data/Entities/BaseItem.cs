@@ -1,20 +1,11 @@
 namespace SpaceEngineers.Data.Entities;
 
-public abstract class BaseItem : Entity
+public abstract class BaseItem(Guid id, string typeId, string subTypeId, string displayName, string fileName) : Entity(id)
 {
-    public string TypeId { get; private init; }
-    public string SubTypeId { get; private init; }
-    public string DisplayName { get; private init; }
-    public string FileName { get; private init; }
-
-    protected BaseItem(Guid id, string typeId, string subTypeId, string displayName, string fileName)
-        : base(id)
-    {
-        TypeId = typeId;
-        SubTypeId = subTypeId;
-        DisplayName = displayName;
-        FileName = fileName;
-    }
+    public string TypeId { get; private init; } = typeId;
+    public string SubTypeId { get; private init; } = subTypeId;
+    public string DisplayName { get; private init; } = displayName;
+    public string FileName { get; private init; } = fileName;
 
     public override string ToString()
     {

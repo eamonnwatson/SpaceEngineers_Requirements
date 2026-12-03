@@ -6,20 +6,12 @@ using SpaceEngineers.Parser.Models;
 
 namespace SpaceEngineers.Parser.Builders;
 
-internal abstract class BuilderBase<T> : IDataBuilder where T : IModel
+internal abstract class BuilderBase<T>(ISbcParser<T> parser, string fileNamePattern, IConsoleWriter console) : IDataBuilder where T : IModel
 {
-    private readonly IConsoleWriter console;
-    protected ISbcParser<T> Parser { get; init; }
-    protected string FileNamePattern { get; init; }
+    protected ISbcParser<T> Parser { get; init; } = parser;
+    protected string FileNamePattern { get; init; } = fileNamePattern;
     protected abstract Error ResultEmpty { get; }
     public abstract Error GeneralError { get; }
-
-    public BuilderBase(ISbcParser<T> parser, string fileNamePattern, IConsoleWriter console)
-    {
-        Parser = parser;
-        FileNamePattern = fileNamePattern;
-        this.console = console;
-    }
 
     public async Task<Result> BuildDataAsync(SBCData data, string spaceEngineersPath, CancellationToken token = default)
     {

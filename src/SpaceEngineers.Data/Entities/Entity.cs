@@ -1,10 +1,6 @@
 namespace SpaceEngineers.Data.Entities;
 
-public abstract class Entity
+public abstract class Entity(Guid id)
 {
-    public Guid Id { get; private init; }
-    protected Entity(Guid id)
-    {
-        Id = id;
-    }
+    public Guid Id { get; private init; } = id;
 }

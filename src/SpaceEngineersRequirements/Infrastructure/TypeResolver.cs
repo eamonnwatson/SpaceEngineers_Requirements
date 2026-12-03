@@ -3,16 +3,10 @@ using Spectre.Console.Cli;
 
 namespace SpaceEngineersRequirements.Infrastructure;
 
-internal sealed class TypeResolver : ITypeResolver, IDisposable
+internal sealed class TypeResolver(ServiceProvider provider) : ITypeResolver, IDisposable
 {
-	private readonly ServiceProvider provider;
-	private readonly IServiceScope scope;
-
-	public TypeResolver(ServiceProvider provider)
-	{
-		this.provider = provider ?? throw new ArgumentNullException(nameof(provider));
-		scope = provider.CreateScope();
-	}
+	private readonly ServiceProvider provider = provider ?? throw new ArgumentNullException(nameof(provider));
+	private readonly IServiceScope scope = provider.CreateScope();
 
 	public void Dispose()
 	{

@@ -6,17 +6,12 @@ using SpaceEngineers.Parser.Models;
 
 namespace SpaceEngineers.Parser.Builders;
 
-internal class CubeBlockBuilder : BuilderBase<CubeBlock>
+internal class CubeBlockBuilder(ISbcParser<CubeBlock> parser, IConsoleWriter console)
+    : BuilderBase<CubeBlock>(parser, FILENAMEPATTERN, console)
 {
     private const string FILENAMEPATTERN = "CubeBlocks\\CubeBlocks*.sbc";
-    public override Error GeneralError { get; }
-    protected override Error ResultEmpty { get; }
-    public CubeBlockBuilder(ISbcParser<CubeBlock> parser, IConsoleWriter console)
-        : base(parser, FILENAMEPATTERN, console)
-    {
-        GeneralError = ParserError.GeneralCubeBlockError;
-        ResultEmpty = ParserError.NoCubeBlock;
-    }
+    public override Error GeneralError { get; } = ParserError.GeneralCubeBlockError;
+    protected override Error ResultEmpty { get; } = ParserError.NoCubeBlock;
     public override void AssignData(SBCData data, IList<CubeBlock> values)
     {
         data.CubeBlocks = values.ToList();

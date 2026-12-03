@@ -6,17 +6,12 @@ using SpaceEngineers.Parser.Models;
 
 namespace SpaceEngineers.Parser.Builders;
 
-internal class AmmoMagazineBuilder : BuilderBase<AmmoMagazine>
+internal class AmmoMagazineBuilder(ISbcParser<AmmoMagazine> parser, IConsoleWriter console)
+    : BuilderBase<AmmoMagazine>(parser, FILENAMEPATTERN, console)
 {
     private const string FILENAMEPATTERN = "AmmoMagazines.sbc";
-    protected override Error ResultEmpty { get; }
-    public override Error GeneralError { get; }
-    public AmmoMagazineBuilder(ISbcParser<AmmoMagazine> parser, IConsoleWriter console)
-        : base(parser, FILENAMEPATTERN, console)
-    {
-        ResultEmpty = ParserError.NoAmmoMagazine;
-        GeneralError = ParserError.GeneralAmmoError;
-    }
+    protected override Error ResultEmpty { get; } = ParserError.NoAmmoMagazine;
+    public override Error GeneralError { get; } = ParserError.GeneralAmmoError;
     public override void AssignData(SBCData data, IList<AmmoMagazine> values)
     {
         data.AmmoMagazines = values.ToList();

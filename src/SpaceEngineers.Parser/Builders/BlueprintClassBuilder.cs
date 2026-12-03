@@ -6,17 +6,12 @@ using SpaceEngineers.Parser.Models;
 
 namespace SpaceEngineers.Parser.Builders;
 
-internal class BlueprintClassBuilder : BuilderBase<BlueprintClass>
+internal class BlueprintClassBuilder(ISbcParser<BlueprintClass> parser, IConsoleWriter console)
+    : BuilderBase<BlueprintClass>(parser, FILENAMEPATTERN, console)
 {
     private const string FILENAMEPATTERN = "BlueprintClasses*.sbc";
-    public override Error GeneralError { get; }
-    protected override Error ResultEmpty { get; }
-    public BlueprintClassBuilder(ISbcParser<BlueprintClass> parser, IConsoleWriter console)
-        : base(parser, FILENAMEPATTERN, console)
-    {
-        GeneralError = ParserError.GeneralBlueprintClassError;
-        ResultEmpty = ParserError.NoBlueprintClasses;
-    }
+    public override Error GeneralError { get; } = ParserError.GeneralBlueprintClassError;
+    protected override Error ResultEmpty { get; } = ParserError.NoBlueprintClasses;
 
     public override void AssignData(SBCData data, IList<BlueprintClass> values)
     {

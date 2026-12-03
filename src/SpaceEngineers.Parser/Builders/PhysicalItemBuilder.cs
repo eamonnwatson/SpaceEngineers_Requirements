@@ -6,17 +6,12 @@ using SpaceEngineers.Parser.Models;
 
 namespace SpaceEngineers.Parser.Builders;
 
-internal class PhysicalItemBuilder : BuilderBase<PhysicalItem>
+internal class PhysicalItemBuilder(ISbcParser<PhysicalItem> parser, IConsoleWriter console)
+    : BuilderBase<PhysicalItem>(parser, FILENAMEPATTERN, console)
 {
     private const string FILENAMEPATTERN = "PhysicalItems*.sbc";
-    public override Error GeneralError { get; }
-    protected override Error ResultEmpty { get; }
-    public PhysicalItemBuilder(ISbcParser<PhysicalItem> parser, IConsoleWriter console)
-        : base(parser, FILENAMEPATTERN, console)
-    {
-        GeneralError = ParserError.GeneralPhysicalItemError;
-        ResultEmpty = ParserError.NoPhysicalItems;
-    }
+    public override Error GeneralError { get; } = ParserError.GeneralPhysicalItemError;
+    protected override Error ResultEmpty { get; } = ParserError.NoPhysicalItems;
     public override void AssignData(SBCData data, IList<PhysicalItem> values)
     {
         data.PhysicalItems = values.ToList();
