@@ -12,5 +12,6 @@ internal class BlueprintConfiguration : IEntityTypeConfiguration<Blueprint>
         builder.HasMany(e => e.Results).WithOne().HasForeignKey("ResultBlueprintId");
         builder.Navigation(e => e.Prerequisites).AutoInclude();
         builder.Navigation(e => e.Results).AutoInclude();
+        builder.HasIndex(e => new { e.TypeId, e.SubTypeId });
     }
 }

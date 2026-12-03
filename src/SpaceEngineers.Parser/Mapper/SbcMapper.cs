@@ -13,7 +13,6 @@ internal class SbcMapper : ISbcMapper
         return ammoMagazines
             .Select(a =>
                 Data.Entities.PhysicalItem.Create(
-                    null,
                     a.TypeId,
                     a.SubtypeId,
                     a.DisplayName,
@@ -37,7 +36,6 @@ internal class SbcMapper : ISbcMapper
             .Select(b =>
             {
                 var bp = Data.Entities.Blueprint.Create(
-                    null,
                     b.TypeId,
                     b.SubtypeId,
                     b.DisplayName,
@@ -87,7 +85,6 @@ internal class SbcMapper : ISbcMapper
         return components
             .Select(c =>
             Data.Entities.PhysicalItem.Create(
-                null,
                 c.TypeId,
                 c.SubtypeId,
                 c.DisplayName,
@@ -105,6 +102,7 @@ internal class SbcMapper : ISbcMapper
         var classEntries = data.BlueprintClassEntries
             .ToLookup(e => e.Class, e => e.BlueprintSubtypeId, StringComparer.InvariantCultureIgnoreCase);
         var blueprintList = blueprints as IReadOnlyCollection<Entities.Blueprint> ?? blueprints.ToList();
+        var categoryLookup = BuildCategoryLookup(data.BlockCategories);
 
         return data.CubeBlocks
             .Select(cb =>
@@ -114,7 +112,6 @@ internal class SbcMapper : ISbcMapper
                 if (cb.BlueprintClasses.Count > 0)
                 {
                     var prodCube = Entities.ProductionCubeBlock.Create(
-                        null,
                         cb.TypeId,
                         cb.SubtypeId,
                         cb.DisplayName,
@@ -124,7 +121,8 @@ internal class SbcMapper : ISbcMapper
                         cb.BuildTimeSeconds,
                         cb.PCU,
                         cb.RefineSpeed,
-                        cb.MaterialEfficiency);
+                        cb.MaterialEfficiency,
+                        cb.IsAirTight);
 
                     var subtypeIds = cb.BlueprintClasses.SelectMany(bpc => classEntries[bpc.Class]).ToHashSet();
                     var bps = blueprintList.Where(bp => subtypeIds.Contains(bp.SubTypeId));
@@ -139,7 +137,6 @@ internal class SbcMapper : ISbcMapper
                 else
                 {
                     cubeBlock = Entities.CubeBlock.Create(
-                        null,
                         cb.TypeId,
                         cb.SubtypeId,
                         cb.DisplayName,
@@ -147,7 +144,8 @@ internal class SbcMapper : ISbcMapper
                         cb.Public,
                         cb.CubeSize.Equals("large", StringComparison.InvariantCultureIgnoreCase) ? CubeSize.LARGE : CubeSize.SMALL,
                         cb.BuildTimeSeconds,
-                        cb.PCU);
+                        cb.PCU,
+                        cb.IsAirTight);
                 }
 
                 // CriticalComponent.Count is the zero-based occurrence of the subtype that is critical
@@ -166,9 +164,55 @@ internal class SbcMapper : ISbcMapper
                         cubeBlock.AddComponent(item.Count, component, isCritical);
                 }
 
+                foreach (var category in categoryLookup[(cb.TypeId, cb.SubtypeId)])
+                    cubeBlock.AddCategory(category);
+
                 return cubeBlock;
             })
             .ToList();
+    }
+
+    private const string OBJECT_BUILDER_PREFIX = "MyObjectBuilder_";
+
+    // ItemIds are "TypeId/SubtypeId"; categories with the same Name across files are merged.
+    private static ILookup<(string TypeId, string SubtypeId), Entities.BlockCategory> BuildCategoryLookup(IEnumerable<BlockCategory> categories)
+    {
+        var entities = new Dictionary<string, Entities.BlockCategory>(StringComparer.InvariantCultureIgnoreCase);
+        var pairs = new List<((string, string) Key, Entities.BlockCategory Category)>();
+
+        foreach (var category in categories.Where(c => !string.IsNullOrWhiteSpace(c.Name)))
+        {
+            if (!entities.TryGetValue(category.Name, out var entity))
+            {
+                entity = Entities.BlockCategory.Create(category.Name, category.DisplayName);
+                entities.Add(category.Name, entity);
+            }
+
+            foreach (var item in category.ItemIds)
+            {
+                var parts = item.ItemId.Trim().Split('/', 2);
+                var typeId = parts[0];
+                if (typeId.StartsWith(OBJECT_BUILDER_PREFIX, StringComparison.InvariantCultureIgnoreCase))
+                    typeId = typeId[OBJECT_BUILDER_PREFIX.Length..];
+                var subtypeId = parts.Length > 1 ? parts[1] : string.Empty;
+                pairs.Add(((typeId, subtypeId), entity));
+            }
+        }
+
+        return pairs.ToLookup(p => p.Key, p => p.Category, TypeSubtypeComparer.Instance);
+    }
+
+    private sealed class TypeSubtypeComparer : IEqualityComparer<(string TypeId, string SubtypeId)>
+    {
+        public static readonly TypeSubtypeComparer Instance = new();
+
+        public bool Equals((string TypeId, string SubtypeId) x, (string TypeId, string SubtypeId) y)
+            => StringComparer.InvariantCultureIgnoreCase.Equals(x.TypeId, y.TypeId)
+            && StringComparer.InvariantCultureIgnoreCase.Equals(x.SubtypeId, y.SubtypeId);
+
+        public int GetHashCode((string TypeId, string SubtypeId) obj)
+            => HashCode.Combine(StringComparer.InvariantCultureIgnoreCase.GetHashCode(obj.TypeId),
+                                StringComparer.InvariantCultureIgnoreCase.GetHashCode(obj.SubtypeId));
     }
 
     public IEnumerable<Entities.PhysicalItem> MapPhysicalItems(IEnumerable<PhysicalItem> physicalItems)
@@ -176,7 +220,6 @@ internal class SbcMapper : ISbcMapper
         return physicalItems
             .Select(pi =>
                 Data.Entities.PhysicalItem.Create(
-                    null,
                     pi.TypeId,
                     pi.SubtypeId,
                     pi.DisplayName,

@@ -13,6 +13,7 @@ public static class DependencyInjectionSetup
         services.AddTransient<ISbcMapper, SbcMapper>();
         services.AddTransient<ISbcDataUtility, SbcDataUtility>();
         services.AddTransient<IDataBuilder, AmmoMagazineBuilder>();
+        services.AddTransient<IDataBuilder, BlockCategoryBuilder>();
         services.AddTransient<IDataBuilder, BlueprintBuilder>();
         services.AddTransient<IDataBuilder, BlueprintClassBuilder>();
         services.AddTransient<IDataBuilder, BlueprintClassEntryBuilder>();

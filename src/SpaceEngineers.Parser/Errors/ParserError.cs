@@ -16,6 +16,9 @@ internal static class ParserError
     public static Error NoBlueprintClassEntries => new("Blueprint Class Entry Results are empty.");
     public static Error GeneralBlueprintClassEntryError => new("An Error occured Procssing Blueprint Classes Entries.");
 
+    public static Error NoBlockCategories => new("Block Category Results are empty.");
+    public static Error GeneralBlockCategoryError => new("An Error occured Procssing Block Categories.");
+
     public static Error NoComponents => new("Component Results are empty.");
     public static Error GeneralComponentError => new("An Error occured Procssing Components.");
 

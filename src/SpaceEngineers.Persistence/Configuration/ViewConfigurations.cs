@@ -29,6 +29,11 @@ internal class ComponentToIngotViewConfiguration : IEntityTypeConfiguration<Comp
     public void Configure(EntityTypeBuilder<ComponentToIngotView> builder) => builder.HasNoKey().ToView("vw_ComponentToIngot");
 }
 
+internal class BlockCategoryViewConfiguration : IEntityTypeConfiguration<BlockCategoryView>
+{
+    public void Configure(EntityTypeBuilder<BlockCategoryView> builder) => builder.HasNoKey().ToView("vw_BlockCategories");
+}
+
 internal class ItemUsageViewConfiguration : IEntityTypeConfiguration<ItemUsageView>
 {
     public void Configure(EntityTypeBuilder<ItemUsageView> builder) => builder.HasNoKey().ToView("vw_ItemUsage");

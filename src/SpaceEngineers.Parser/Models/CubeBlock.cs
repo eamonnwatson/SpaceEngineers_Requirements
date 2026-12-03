@@ -16,6 +16,7 @@ public class CubeBlock : IModel
     public decimal BuildTimeSeconds { get; set; }
     public int PCU { get; set; }
     public bool Public { get; set; }
+    public bool IsAirTight { get; set; }
 
     [XmlArray]
     public ICollection<ComponentItem> Components { get; } = new List<ComponentItem>();

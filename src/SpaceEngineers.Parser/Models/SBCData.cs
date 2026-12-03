@@ -3,6 +3,7 @@ namespace SpaceEngineers.Parser.Models;
 public class SBCData
 {
     public IReadOnlyList<AmmoMagazine> AmmoMagazines { get; internal set; } = new List<AmmoMagazine>();
+    public IReadOnlyList<BlockCategory> BlockCategories { get; internal set; } = new List<BlockCategory>();
     public IReadOnlyList<Blueprint> Blueprints { get; internal set; } = new List<Blueprint>();
     public IReadOnlyList<BlueprintClass> BlueprintClasss { get; internal set; } = new List<BlueprintClass>();
     public IReadOnlyList<BlueprintClassEntry> BlueprintClassEntries { get; internal set; } = new List<BlueprintClassEntry>();

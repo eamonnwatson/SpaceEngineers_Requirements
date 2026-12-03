@@ -20,6 +20,8 @@ public class ApplicationDbContext(DbContextOptions options) : DbContext(options)
     public required DbSet<BlockTotalsView> BlockTotalsView { get; init; }
     public required DbSet<ComponentToIngotView> ComponentToIngotView { get; init; }
     public required DbSet<ItemUsageView> ItemUsageView { get; init; }
+    public required DbSet<BlockCategory> BlockCategories { get; init; }
+    public required DbSet<BlockCategoryView> BlockCategoriesView { get; init; }
 
     public async Task PrepareDatabase()
     {

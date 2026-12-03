@@ -2,7 +2,6 @@ namespace SpaceEngineers.Persistence.Views;
 
 internal static class ViewDefinitions
 {
-    // Component order is not persisted; rowid (insertion order) is used to match CriticalComponentIndex.
     public const string BlockComponents = """
         CREATE VIEW IF NOT EXISTS vw_BlockComponents AS
         SELECT cb.Id AS BlockId,
@@ -12,11 +11,8 @@ internal static class ViewDefinitions
                pi.Id AS ComponentId,
                pi.DisplayName AS ComponentName,
                li.Quantity,
-               CASE WHEN li.Position = cb.CriticalComponentIndex THEN 1 ELSE 0 END AS IsCritical
-        FROM (SELECT Id, CubeBlockId, ComponentId, Quantity,
-                     ROW_NUMBER() OVER (PARTITION BY CubeBlockId ORDER BY rowid) - 1 AS Position
-              FROM PhysicalItemListItems
-              WHERE CubeBlockId IS NOT NULL) li
+               li.IsCritical
+        FROM PhysicalItemListItems li
         JOIN CubeBlocks cb ON cb.Id = li.CubeBlockId
         JOIN PhysicalItems pi ON pi.Id = li.ComponentId;
         """;
@@ -92,8 +88,19 @@ internal static class ViewDefinitions
         FROM PhysicalItems pi;
         """;
 
+    public const string BlockCategories = """
+        CREATE VIEW IF NOT EXISTS vw_BlockCategories AS
+        SELECT c.Id AS CategoryId, c.Name AS CategoryName, c.DisplayName AS CategoryDisplayName,
+               cb.Id AS BlockId, cb.DisplayName AS BlockName, cb.TypeId, cb.SubTypeId,
+               cb.CubeSize, cb.PCU
+        FROM CubeBlockCategories j
+        JOIN BlockCategories c ON c.Id = j.BlockCategoryId
+        JOIN CubeBlocks cb ON cb.Id = j.CubeBlockId;
+        """;
+
     public static readonly IReadOnlyList<string> All =
     [
+        BlockCategories,
         BlockComponents,
         BlueprintRecipes,
         ProducerBlueprints,

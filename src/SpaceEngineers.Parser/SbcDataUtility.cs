@@ -32,6 +32,7 @@ internal class SbcDataUtility(IEnumerable<IDataBuilder> dataBuilders, ILogger<Sb
             localizations.TryAdd(l.Name, l.Value);
 
         UpdateItems(data.AmmoMagazines, localizations);
+        UpdateItems(data.BlockCategories, localizations);
         UpdateItems(data.Components, localizations);
         UpdateItems(data.CubeBlocks, localizations);
         UpdateItems(data.Blueprints, localizations);
