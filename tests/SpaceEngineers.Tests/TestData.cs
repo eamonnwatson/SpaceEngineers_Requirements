@@ -21,32 +21,32 @@ internal sealed class TestData
 
     public TestData()
     {
-        SteelPlateBlueprint = Blueprint.Create(null, "BlueprintDefinition", "SteelPlate", "Steel Plate", "", 1);
+        SteelPlateBlueprint = Blueprint.Create("BlueprintDefinition", "SteelPlate", "Steel Plate", "", 1);
         SteelPlateBlueprint.AddPrerequisite(21, IronIngot);
         SteelPlateBlueprint.AddResult(1, SteelPlate);
 
-        IronOreToIngot = Blueprint.Create(null, "BlueprintDefinition", "IronOreToIngot", "Iron Ingot", "", 1);
+        IronOreToIngot = Blueprint.Create("BlueprintDefinition", "IronOreToIngot", "Iron Ingot", "", 1);
         IronOreToIngot.AddPrerequisite(1, IronOre);
         IronOreToIngot.AddResult(0.7m, IronIngot);
 
-        StoneOreToIngot = Blueprint.Create(null, "BlueprintDefinition", "StoneOreToIngot", "Stone", "", 1);
+        StoneOreToIngot = Blueprint.Create("BlueprintDefinition", "StoneOreToIngot", "Stone", "", 1);
         StoneOreToIngot.AddPrerequisite(1, StoneOre);
         StoneOreToIngot.AddResult(0.05m, IronIngot);
         StoneOreToIngot.AddResult(0.9m, Gravel);
 
-        Assembler = ProductionCubeBlock.Create(null, "Assembler", "LargeAssembler", "Assembler", "", true, CubeSize.LARGE, 10, 40, 0, 0);
+        Assembler = ProductionCubeBlock.Create("Assembler", "LargeAssembler", "Assembler", "", true, CubeSize.LARGE, 10, 40, 0, 0);
         Assembler.AddBlueprint(SteelPlateBlueprint);
 
-        Refinery = ProductionCubeBlock.Create(null, "Refinery", "LargeRefinery", "Refinery", "", true, CubeSize.LARGE, 10, 90, 1, 1);
+        Refinery = ProductionCubeBlock.Create("Refinery", "LargeRefinery", "Refinery", "", true, CubeSize.LARGE, 10, 90, 1, 1);
         Refinery.AddBlueprint(IronOreToIngot);
         Refinery.AddBlueprint(StoneOreToIngot);
 
-        ArmorBlock = CubeBlock.Create(null, "CubeBlock", "LargeBlockArmorBlock", "Light Armor Block", "", true, CubeSize.LARGE, 1, 1);
+        ArmorBlock = CubeBlock.Create("CubeBlock", "LargeBlockArmorBlock", "Light Armor Block", "", true, CubeSize.LARGE, 1, 1);
         ArmorBlock.AddComponent(25, SteelPlate);
     }
 
     public IEnumerable<CubeBlock> AllBlocks => [Assembler, Refinery, ArmorBlock];
 
     private static PhysicalItem Item(string typeId, string subTypeId, string displayName)
-        => PhysicalItem.Create(null, typeId, subTypeId, displayName, "", 1, 1, true);
+        => PhysicalItem.Create(typeId, subTypeId, displayName, "", 1, 1, true);
 }
