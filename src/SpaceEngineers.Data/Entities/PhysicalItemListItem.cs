@@ -1,10 +1,23 @@
 namespace SpaceEngineers.Data.Entities;
 
-public class PhysicalItemListItem
+public class PhysicalItemListItem : Entity
 {
-    public Guid Id { get; internal set; } = Guid.NewGuid();
-    public decimal Quantity { get; internal init; }
-    public PhysicalItem Component { get; internal init; } = default!;
+    public decimal Quantity { get; private init; }
+    public PhysicalItem Component { get; private init; } = default!;
+    public bool IsCritical { get; private init; }
+
+    private PhysicalItemListItem(Guid id, decimal quantity, bool isCritical)
+        : base(id)
+    {
+        Quantity = quantity;
+        IsCritical = isCritical;
+    }
+
+    public static PhysicalItemListItem Create(decimal quantity, PhysicalItem item, bool isCritical = false)
+    {
+        return new PhysicalItemListItem(Guid.NewGuid(), quantity, isCritical) { Component = item };
+    }
+
     public override string ToString()
     {
         return $"{Quantity} - {Component}";

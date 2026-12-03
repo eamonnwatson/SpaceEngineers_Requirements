@@ -101,7 +101,7 @@ public class ShipBlueprint
             {
                 var needed = p.Quantity * qty;
                 if (max is null || needed > max.Quantity)
-                    max = new PhysicalItemListItem() { Quantity = needed, Component = p.Component };
+                    max = PhysicalItemListItem.Create(needed, p.Component);
             }
         }
 
@@ -130,7 +130,7 @@ public class ShipBlueprint
             var bp = bps[0];
             var result = bp.Results.First(r => r.Component == ingotListItem.Component);
             var qty = ingotListItem.Quantity / result.Quantity;
-            oreList.AddRange(bp.Prerequisites.Select(p => new PhysicalItemListItem() { Quantity = p.Quantity * qty, Component = p.Component }));
+            oreList.AddRange(bp.Prerequisites.Select(p => PhysicalItemListItem.Create(p.Quantity * qty, p.Component)));
         }
 
         if (gravel.Value is not null)
@@ -139,7 +139,7 @@ public class ShipBlueprint
         return oreList
             .Where(a => a.Quantity > 0)
             .GroupBy(a => a.Component)
-            .Select(g => new PhysicalItemListItem() { Component = g.Key, Quantity = g.Sum(p => p.Quantity) })
+            .Select(g => PhysicalItemListItem.Create(g.Sum(p => p.Quantity), g.Key))
             .OrderByDescending(a => a.Quantity)
             .ToList();
     }
@@ -163,7 +163,7 @@ public class ShipBlueprint
         var input = bp.Prerequisites[0];
         var gravelResult = bp.Results.First(r => r.Component == gravel.Component);
         var runs = gravel.Quantity / gravelResult.Quantity;
-        var stone = new PhysicalItemListItem() { Component = input.Component, Quantity = input.Quantity * runs };
+        var stone = PhysicalItemListItem.Create(input.Quantity * runs, input.Component);
 
         foreach (var byProduct in bp.Results.Where(r => r.Component != gravel.Component))
         {
@@ -172,7 +172,7 @@ public class ShipBlueprint
                 continue;
 
             var ingot = ingots[index];
-            ingots[index] = new PhysicalItemListItem() { Quantity = Math.Max(0, ingot.Quantity - byProduct.Quantity * runs), Component = ingot.Component };
+            ingots[index] = PhysicalItemListItem.Create(Math.Max(0, ingot.Quantity - byProduct.Quantity * runs), ingot.Component);
         }
 
         return Result.Ok<PhysicalItemListItem?>(stone);
@@ -213,12 +213,12 @@ public class ShipBlueprint
 
             var result = bp.Results.First(r => r.Component == componentItem.Component);
             var qty = componentItem.Quantity / result.Quantity;
-            ingotList.AddRange(bp.Prerequisites.Select(p => new PhysicalItemListItem() { Quantity = p.Quantity * qty / ((decimal)AssemblerEfficiency), Component = p.Component }));
+            ingotList.AddRange(bp.Prerequisites.Select(p => PhysicalItemListItem.Create(p.Quantity * qty / ((decimal)AssemblerEfficiency), p.Component)));
         }
 
         return ingotList
             .GroupBy(pi => pi.Component)
-            .Select(g => new PhysicalItemListItem() { Component = g.Key, Quantity = g.Sum(p => p.Quantity) })
+            .Select(g => PhysicalItemListItem.Create(g.Sum(p => p.Quantity), g.Key))
             .OrderByDescending(p => p.Quantity)
             .ToList();
     }

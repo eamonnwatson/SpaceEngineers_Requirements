@@ -5,18 +5,21 @@ namespace SpaceEngineers.Data.Entities;
 public class CubeBlock : BaseItem
 {
     private readonly List<PhysicalItemListItem> components = [];
+    private readonly List<BlockCategory> categories = [];
     public bool Public { get; private init; }
     public bool IsAirTight { get; private init; }
     public CubeSize CubeSize { get; private init; }
     public decimal BuildTimeSeconds { get; private init; }
     public int PCU { get; private init; }
     public IReadOnlyList<PhysicalItemListItem> Components { get => components; }
-    public int CriticalComponentIndex { get; private set; }
-    protected CubeBlock(Guid id, string? type, string typeId, string subTypeId, string displayName, string fileName,
-                      bool @public, CubeSize cubeSize, decimal buildTimeSeconds, int pCU)
-        : base(id, type, typeId, subTypeId, displayName, fileName)
+    public PhysicalItemListItem? CriticalComponent { get => components.FirstOrDefault(c => c.IsCritical); }
+    public IReadOnlyList<BlockCategory> Categories { get => categories; }
+    protected CubeBlock(Guid id, string typeId, string subTypeId, string displayName, string fileName,
+                      bool @public, CubeSize cubeSize, decimal buildTimeSeconds, int pCU, bool isAirTight)
+        : base(id, typeId, subTypeId, displayName, fileName)
     {
         Public = @public;
+        IsAirTight = isAirTight;
         CubeSize = cubeSize;
         BuildTimeSeconds = buildTimeSeconds;
         PCU = pCU;
@@ -24,18 +27,20 @@ public class CubeBlock : BaseItem
 
     public void AddComponent(int quantity, PhysicalItem item, bool criticalComponent = false)
     {
-        //var newListItem = new PhysicalItemListItem(Guid.NewGuid(), quantity, item);
-        var newListItem = new PhysicalItemListItem() { Quantity = quantity, Component = item };
-        components.Add(newListItem);
-        if (criticalComponent)
-            CriticalComponentIndex = Components.Count - 1;
+        components.Add(PhysicalItemListItem.Create(quantity, item, criticalComponent));
     }
 
-    public static CubeBlock Create(string? type, string typeId, string subTypeId, string displayName, string fileName,
-                                   bool @public, CubeSize cubeSize, decimal buildTimeSeconds, int pCU)
+    public void AddCategory(BlockCategory category)
     {
-        return new CubeBlock(Guid.NewGuid(), type, typeId, subTypeId, displayName, fileName, @public, cubeSize,
-                             buildTimeSeconds, pCU);
+        if (!categories.Contains(category))
+            categories.Add(category);
+    }
+
+    public static CubeBlock Create(string typeId, string subTypeId, string displayName, string fileName,
+                                   bool @public, CubeSize cubeSize, decimal buildTimeSeconds, int pCU, bool isAirTight = false)
+    {
+        return new CubeBlock(Guid.NewGuid(), typeId, subTypeId, displayName, fileName, @public, cubeSize,
+                             buildTimeSeconds, pCU, isAirTight);
     }
 
 }

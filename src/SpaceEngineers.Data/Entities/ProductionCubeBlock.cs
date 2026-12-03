@@ -9,9 +9,9 @@ public class ProductionCubeBlock : CubeBlock
     public decimal MaterialEfficiency { get; private init; }
     public IReadOnlyList<Blueprint> Blueprints { get => blueprints; }
 
-    private ProductionCubeBlock(Guid id, string? type, string typeId, string subTypeId, string displayName, string fileName,
-                      bool @public, CubeSize cubeSize, decimal buildTimeSeconds, int pCU, decimal refineSpeed, decimal materialEfficiency)
-        : base(id, type, typeId, subTypeId, displayName, fileName, @public, cubeSize, buildTimeSeconds, pCU)
+    private ProductionCubeBlock(Guid id, string typeId, string subTypeId, string displayName, string fileName,
+                      bool @public, CubeSize cubeSize, decimal buildTimeSeconds, int pCU, decimal refineSpeed, decimal materialEfficiency, bool isAirTight)
+        : base(id, typeId, subTypeId, displayName, fileName, @public, cubeSize, buildTimeSeconds, pCU, isAirTight)
     {
         RefineSpeed = refineSpeed;
         MaterialEfficiency = materialEfficiency;
@@ -22,11 +22,11 @@ public class ProductionCubeBlock : CubeBlock
         blueprints.Add(item);
     }
 
-    public static ProductionCubeBlock Create(string? type, string typeId, string subTypeId, string displayName, string fileName,
-                               bool @public, CubeSize cubeSize, decimal buildTimeSeconds, int pCU, decimal refineSpeed, decimal materialEfficiency)
+    public static ProductionCubeBlock Create(string typeId, string subTypeId, string displayName, string fileName,
+                               bool @public, CubeSize cubeSize, decimal buildTimeSeconds, int pCU, decimal refineSpeed, decimal materialEfficiency, bool isAirTight = false)
     {
-        return new ProductionCubeBlock(Guid.NewGuid(), type, typeId, subTypeId, displayName, fileName, @public, cubeSize,
-                             buildTimeSeconds, pCU, refineSpeed, materialEfficiency);
+        return new ProductionCubeBlock(Guid.NewGuid(), typeId, subTypeId, displayName, fileName, @public, cubeSize,
+                             buildTimeSeconds, pCU, refineSpeed, materialEfficiency, isAirTight);
     }
 
     public bool CanCreateComponent(PhysicalItem component)

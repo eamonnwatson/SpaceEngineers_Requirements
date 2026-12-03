@@ -40,7 +40,7 @@ public class CubeBlockCollection(IEnumerable<CubeBlock> blocks) : IReadOnlyColle
     {
         var comp = blocks.SelectMany(b => b.Components)
             .GroupBy(pi => pi.Component)
-            .Select(g => new PhysicalItemListItem() { Component = g.Key, Quantity = g.Sum(p => p.Quantity) })
+            .Select(g => PhysicalItemListItem.Create(g.Sum(p => p.Quantity), g.Key))
             .OrderByDescending(p => p.Quantity)
             .ToList();
 
