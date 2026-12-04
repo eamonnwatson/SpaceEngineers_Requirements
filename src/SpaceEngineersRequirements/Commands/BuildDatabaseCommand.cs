@@ -6,6 +6,7 @@ using SpaceEngineers.Application.Commands.PhysicalItem;
 using SpaceEngineers.Application.Interfaces;
 using SpaceEngineers.Parser.Interfaces;
 using SpaceEngineersRequirements.Parameters;
+using Spectre.Console;
 using Spectre.Console.Cli;
 
 namespace SpaceEngineersRequirements.Commands;
@@ -18,6 +19,8 @@ internal class BuildDatabaseCommand(ISbcDataUtility dataUtility,
                             IUnitOfWork unitOfWork) : AsyncCommand<BuildDatabaseSettings>
 {
     private const string SPACE_ENGINEERS_CONTENT_FOLDER = "content\\data";
+    private const string SPACE_ENGINEERS_BIN_FOLDER = "Bin64";
+    private const string SPACE_ENGINEERS_EXE = "SpaceEngineers.exe";
 
     public override async Task<int> ExecuteAsync(CommandContext context, BuildDatabaseSettings settings, CancellationToken cancellationToken)
     {
@@ -28,10 +31,16 @@ internal class BuildDatabaseCommand(ISbcDataUtility dataUtility,
             if (path.IsFailed)
             {
                 console.Error(path.Errors);
-                return -1;
+                var entered = PromptForLocation();
+                if (entered is null)
+                    return -1;
+                settings.Path = entered;
             }
-            console.Output("Space Engineers Found : {0}", path.Value);
-            settings.Path = path.Value;
+            else
+            {
+                console.Output("Space Engineers Found : {0}", path.Value);
+                settings.Path = path.Value;
+            }
         }
 
         console.Output("Build Database...");
@@ -77,4 +86,38 @@ internal class BuildDatabaseCommand(ISbcDataUtility dataUtility,
         console.Success("Database Update Completed");
         return 0;
     }
+
+    private static string? PromptForLocation()
+    {
+        if (!AnsiConsole.Profile.Capabilities.Interactive)
+            return null;
+
+        var input = AnsiConsole.Prompt(new TextPrompt<string>("Enter the Space Engineers installation folder [grey](blank to cancel)[/]:")
+            .AllowEmpty()
+            .Validate(p =>
+            {
+                if (string.IsNullOrWhiteSpace(p))
+                    return ValidationResult.Success();
+                return IsValidInstallation(NormalizePath(p))
+                    ? ValidationResult.Success()
+                    : ValidationResult.Error($"[red]'{Markup.Escape(p)}' does not contain {Markup.Escape(Path.Combine(SPACE_ENGINEERS_BIN_FOLDER, SPACE_ENGINEERS_EXE))} and {Markup.Escape(SPACE_ENGINEERS_CONTENT_FOLDER)}[/]");
+            }));
+
+        return string.IsNullOrWhiteSpace(input) ? null : NormalizePath(input);
+    }
+
+    private static string NormalizePath(string path)
+    {
+        path = path.Trim().Trim('"');
+        // Accept the exe or Bin64 folder and walk back to the installation root.
+        if (File.Exists(path))
+            path = Path.GetDirectoryName(path) ?? path;
+        if (string.Equals(Path.GetFileName(Path.TrimEndingDirectorySeparator(path)), SPACE_ENGINEERS_BIN_FOLDER, StringComparison.OrdinalIgnoreCase))
+            path = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(path)) ?? path;
+        return path;
+    }
+
+    private static bool IsValidInstallation(string path)
+        => File.Exists(Path.Combine(path, SPACE_ENGINEERS_BIN_FOLDER, SPACE_ENGINEERS_EXE))
+        && Directory.Exists(Path.Combine(path, SPACE_ENGINEERS_CONTENT_FOLDER));
 }

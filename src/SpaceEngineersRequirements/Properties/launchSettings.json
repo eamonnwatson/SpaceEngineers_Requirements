@@ -1,8 +1,7 @@
 {
   "profiles": {
     "SpaceEngineersRequirements": {
-      "commandName": "Project",
-      "commandLineArgs": "build \\\\nas\\eamonn\\test"
+      "commandName": "Project"
     }
   }
 }

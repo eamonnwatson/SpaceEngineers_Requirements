@@ -9,6 +9,7 @@ using SpaceEngineers.Parser.Setup;
 using SpaceEngineers.Persistence.Setup;
 using SpaceEngineersRequirements.Commands;
 using SpaceEngineersRequirements.Infrastructure;
+using SpaceEngineersRequirements.Interactive;
 using Spectre.Console.Cli;
 
 var services = new ServiceCollection()
@@ -28,7 +29,9 @@ var services = new ServiceCollection()
 #endif
     })
     .SetupParser()
-    .SetupPersistence();
+    .SetupPersistence()
+    .AddSingleton<IRecipeStore, RecipeStore>()
+    .AddTransient<InteractiveMenu>();
 
 var registrar = new TypeRegistrar(services);
 var app = new CommandApp<ParseBlueprintCommand>(registrar);
@@ -38,5 +41,11 @@ app.Configure(cfg =>
     cfg.AddCommand<BuildDatabaseCommand>("build");
 });
 
+if (args.Length == 0)
+{
+    await using var provider = services.BuildServiceProvider();
+    var menu = provider.GetRequiredService<InteractiveMenu>();
+    return await menu.RunAsync(_ => app.RunAsync(["build"]));
+}
 
 return await app.RunAsync(args);

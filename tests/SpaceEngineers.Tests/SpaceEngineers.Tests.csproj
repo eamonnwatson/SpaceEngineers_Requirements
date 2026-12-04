@@ -21,6 +21,7 @@
 	<ProjectReference Include="..\..\src\SpaceEngineers.Data\SpaceEngineers.Data.csproj" />
 	<ProjectReference Include="..\..\src\SpaceEngineers.Parser\SpaceEngineers.Parser.csproj" />
 	<ProjectReference Include="..\..\src\SpaceEngineers.Application\SpaceEngineers.Application.csproj" />
+	<ProjectReference Include="..\..\src\SpaceEngineersRequirements\SpaceEngineersRequirements.csproj" />
   </ItemGroup>
 
 </Project>

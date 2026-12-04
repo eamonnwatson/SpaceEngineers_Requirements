@@ -24,6 +24,11 @@ public class ShipBlueprint
     public List<RefineryRecipe> RefineryRecipes { get; private set; } = [];
 
     private ShipBlueprint(string gridName, CubeBlockCollection allSpaceEngineersBlocks, IEnumerable<BlueprintCubeBlock> shipBlocks, BlueprintCubeBlockResult blueprintCubeBlockResult, AssemblerEfficiency assemblerEfficiency)
+        : this(gridName, allSpaceEngineersBlocks, shipBlocks, blueprintCubeBlockResult, blueprintCubeBlockResult.Found.GetComponents(), assemblerEfficiency)
+    {
+    }
+
+    private ShipBlueprint(string gridName, CubeBlockCollection allSpaceEngineersBlocks, IEnumerable<BlueprintCubeBlock> shipBlocks, BlueprintCubeBlockResult blueprintCubeBlockResult, IEnumerable<PhysicalItemListItem> componentsNeeded, AssemblerEfficiency assemblerEfficiency)
     {
         GridName = gridName;
         AssemblerEfficiency = assemblerEfficiency;
@@ -31,14 +36,33 @@ public class ShipBlueprint
         ShipBlocks = shipBlocks.ToList();
         FoundBlocks = blueprintCubeBlockResult.Found;
         NotFoundBlocks = blueprintCubeBlockResult.NotFound.ToList();
-        ComponentsNeeded = FoundBlocks.GetComponents().ToList();
+        ComponentsNeeded = componentsNeeded.ToList();
         ProductionBlocks = AllSpaceEngineersCubeBlocks.GetProductionCubeBlocks().ToList();
     }
 
     public static Result<ShipBlueprint> Create(string gridName, CubeBlockCollection allSpaceEngineersBlocks, IEnumerable<BlueprintCubeBlock> shipBlocks, BlueprintCubeBlockResult blueprintCubeBlockResult, AssemblerEfficiency assemblerEfficiency = AssemblerEfficiency.x3)
     {
         var blueprint = new ShipBlueprint(gridName, allSpaceEngineersBlocks, shipBlocks, blueprintCubeBlockResult, assemblerEfficiency);
+        return Calculate(blueprint);
+    }
 
+    public static Result<ShipBlueprint> Create(string recipeName, IEnumerable<(CubeBlock Block, int Quantity)> recipeBlocks, CubeBlockCollection allSpaceEngineersBlocks, AssemblerEfficiency assemblerEfficiency = AssemblerEfficiency.x3)
+    {
+        var items = recipeBlocks.Where(r => r.Quantity > 0).ToList();
+        var found = new CubeBlockCollection(items.Select(i => i.Block).Distinct());
+        var components = items
+            .SelectMany(i => i.Block.Components.Select(c => PhysicalItemListItem.Create(c.Quantity * i.Quantity, c.Component)))
+            .GroupBy(c => c.Component)
+            .Select(g => PhysicalItemListItem.Create(g.Sum(c => c.Quantity), g.Key))
+            .OrderByDescending(c => c.Quantity)
+            .ToList();
+
+        var blueprint = new ShipBlueprint(recipeName, allSpaceEngineersBlocks, [], new BlueprintCubeBlockResult(found), components, assemblerEfficiency);
+        return Calculate(blueprint);
+    }
+
+    private static Result<ShipBlueprint> Calculate(ShipBlueprint blueprint)
+    {
         var assemblerRecipe = blueprint.CreateAssemblerRecipe();
         if (assemblerRecipe.IsFailed)
             return assemblerRecipe.ToResult();
@@ -63,12 +87,26 @@ public class ShipBlueprint
         var output = new List<RefineryRecipe>();
         foreach (var refinery in recipe.RefineriesThatCanCraftIngots)
         {
-            var stone = GetStone(recipe.Ingots, refinery);
-            var ores = GetOres([.. recipe.Ingots], refinery);
+            var bareEfficiency = RefineryYield.GetEfficiency(refinery, 0);
+            var fullEfficiency = RefineryYield.GetEfficiency(refinery, RefineryYield.MaxYieldModules);
+
+            var stone = GetStone(recipe.Ingots, refinery, bareEfficiency);
+            var ores = GetOres([.. recipe.Ingots], refinery, bareEfficiency);
             if (ores.IsFailed)
                 return ores.ToResult();
 
-            output.Add(new RefineryRecipe(refinery) { Ores = ores.Value, Stone = stone });
+            var stoneYield = GetStone(recipe.Ingots, refinery, fullEfficiency);
+            var oresYield = GetOres([.. recipe.Ingots], refinery, fullEfficiency);
+            if (oresYield.IsFailed)
+                return oresYield.ToResult();
+
+            output.Add(new RefineryRecipe(refinery)
+            {
+                Ores = ores.Value,
+                Stone = stone,
+                OresWithYieldModules = oresYield.Value,
+                StoneWithYieldModules = stoneYield
+            });
         }
 
         List<RefineryRecipe> distinctRefinery = [];
@@ -84,7 +122,7 @@ public class ShipBlueprint
         return output;
     }
 
-    private static PhysicalItemListItem? GetStone(IEnumerable<PhysicalItemListItem> ingots, ProductionCubeBlock refinery)
+    private static PhysicalItemListItem? GetStone(IEnumerable<PhysicalItemListItem> ingots, ProductionCubeBlock refinery, decimal efficiency)
     {
         PhysicalItemListItem? max = null;
 
@@ -96,7 +134,7 @@ public class ShipBlueprint
                 continue;
 
             var result = bp.Results.First(r => r.Component == ingotListItem.Component);
-            var qty = ingotListItem.Quantity / result.Quantity;
+            var qty = ingotListItem.Quantity / (result.Quantity * efficiency);
             foreach (var p in bp.Prerequisites)
             {
                 var needed = p.Quantity * qty;
@@ -108,13 +146,13 @@ public class ShipBlueprint
         return max;
     }
 
-    private static Result<List<PhysicalItemListItem>> GetOres(List<PhysicalItemListItem> ingots, ProductionCubeBlock refinery)
+    private static Result<List<PhysicalItemListItem>> GetOres(List<PhysicalItemListItem> ingots, ProductionCubeBlock refinery, decimal efficiency)
     {
         var oreList = new List<PhysicalItemListItem>();
 
         // checks to see if Gravel is included in Recipe and if so gathers the amount of stone needed for it.
         // Also removes ingot amounts of Iron/Nickel/Silicone based on stone needed since that will be refined into those ingots on top of gravel
-        var gravel = GetGravel(ingots, refinery);
+        var gravel = GetGravel(ingots, refinery, efficiency);
         if (gravel.IsFailed)
             return gravel.ToResult();
 
@@ -129,7 +167,7 @@ public class ShipBlueprint
 
             var bp = bps[0];
             var result = bp.Results.First(r => r.Component == ingotListItem.Component);
-            var qty = ingotListItem.Quantity / result.Quantity;
+            var qty = ingotListItem.Quantity / (result.Quantity * efficiency);
             oreList.AddRange(bp.Prerequisites.Select(p => PhysicalItemListItem.Create(p.Quantity * qty, p.Component)));
         }
 
@@ -144,7 +182,7 @@ public class ShipBlueprint
             .ToList();
     }
 
-    private static Result<PhysicalItemListItem?> GetGravel(List<PhysicalItemListItem> ingots, ProductionCubeBlock refinery)
+    private static Result<PhysicalItemListItem?> GetGravel(List<PhysicalItemListItem> ingots, ProductionCubeBlock refinery, decimal efficiency)
     {
         var gravel = ingots.FirstOrDefault(i => IsGravel(i.Component));
         if (gravel is null)
@@ -162,7 +200,7 @@ public class ShipBlueprint
 
         var input = bp.Prerequisites[0];
         var gravelResult = bp.Results.First(r => r.Component == gravel.Component);
-        var runs = gravel.Quantity / gravelResult.Quantity;
+        var runs = gravel.Quantity / (gravelResult.Quantity * efficiency);
         var stone = PhysicalItemListItem.Create(input.Quantity * runs, input.Component);
 
         foreach (var byProduct in bp.Results.Where(r => r.Component != gravel.Component))
@@ -172,7 +210,7 @@ public class ShipBlueprint
                 continue;
 
             var ingot = ingots[index];
-            ingots[index] = PhysicalItemListItem.Create(Math.Max(0, ingot.Quantity - byProduct.Quantity * runs), ingot.Component);
+            ingots[index] = PhysicalItemListItem.Create(Math.Max(0, ingot.Quantity - byProduct.Quantity * efficiency * runs), ingot.Component);
         }
 
         return Result.Ok<PhysicalItemListItem?>(stone);

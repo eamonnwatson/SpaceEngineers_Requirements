@@ -192,7 +192,30 @@ A generated report is plain text and may contain these sections:
 - `Ores Needed` — Ore quantities suggested for each applicable refinery recipe.
 - `Stone Needed` — A stone quantity that can replace the separate nickel, silicon, and iron mining requirements.
 
-Ore quantities can vary if yield modules are installed on the refineries.
+Ore quantities are calculated for a bare refinery (using the refinery's material efficiency). A second column shows the amounts with 4 yield modules installed: each module multiplies yield by 2^(1/8), so a full set adds about 41.4%.
+
+## Interactive mode
+
+Run the application with **no arguments** to open the interactive menu:
+
+```powershell
+.\SE_REQ.exe
+```
+
+Menu flow:
+
+1. **Main menu** — New recipe, Load recipe, Build / refresh database, Exit. If the database is missing, the menu offers to build it.
+2. **New recipe** — enter a name and choose the assembler efficiency (x1 Realistic, x3, x10), then a grid size filter (Both, Large, Small).
+3. **Recipe menu**
+   - *Browse by category* — pick a category, multi-select blocks (space to toggle), then enter the quantity for each.
+   - *Search blocks* — find blocks by display name or subtype.
+   - *View recipe* / *Edit quantity / remove item*.
+   - *Summary* — block types, total blocks, PCU and base build time.
+   - *Save recipe* — saved as JSON in `recipes\<name>.json` in the working directory. Use *Load recipe* to open it again.
+   - *Calculate requirements* — choose any combination of Components, Assemblers, Ingots, Refineries and Ores. If Ores is selected you choose the refinery used for the efficiency figures.
+4. **Output** — any combination of Console (tables), text file, CSV, and JSON. Default filenames are `RECIPE_<name>.txt/.csv/.json`.
+
+> **Note:** Ore amounts are based on a bare refinery. The "with yield modules" figure assumes all 4 module slots hold yield modules.
 
 ## Project structure
 
@@ -214,7 +237,7 @@ The solution uses Spectre.Console.Cli for commands, MediatR for application requ
 3. Build the solution.
 4. Press F5 to run.
 
-The project's launch profile supplies `-h`, so running in Visual Studio normally opens command help. Change `src\SpaceEngineersRequirements\Properties\launchSettings.json` or pass arguments through the project debug properties to test another command.
+The project's launch profile supplies `-h`, so running in Visual Studio normally opens command help. Remove the arguments in `src\SpaceEngineersRequirements\Properties\launchSettings.json` to start the interactive menu, or pass arguments through the project debug properties to test another command.
 
 ## Troubleshooting
 

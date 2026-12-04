@@ -5,6 +5,7 @@ using SpaceEngineers.Data.Collections;
 using SpaceEngineers.Data.Entities;
 using SpaceEngineers.Parser.Interfaces;
 using SpaceEngineers.Parser.Models;
+using SpaceEngineersRequirements.Interactive;
 using SpaceEngineersRequirements.Parameters;
 using Spectre.Console.Cli;
 
@@ -56,12 +57,7 @@ internal class ParseBlueprintCommand(ISbcParser<CubeGrid> parser,
 
     internal static string GetValidFileName(string gridName)
     {
-        if (string.IsNullOrWhiteSpace(gridName))
-            gridName = "Unnamed";
-
-        var invalid = Path.GetInvalidFileNameChars();
-        var cleaned = string.Concat(gridName.Trim().Select(c => invalid.Contains(c) ? '_' : c));
-        return string.Concat("BP_", cleaned, ".txt");
+        return string.Concat("BP_", FileNameHelper.Clean(gridName), ".txt");
     }
 
     private async Task<IEnumerable<CubeGrid>> GetCubeGrids(string path, CancellationToken cancellationToken)

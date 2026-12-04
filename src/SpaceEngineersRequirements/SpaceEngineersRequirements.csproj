@@ -17,6 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
+	<InternalsVisibleTo Include="SpaceEngineers.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\SpaceEngineers.Application\SpaceEngineers.Application.csproj" />
     <ProjectReference Include="..\SpaceEngineers.Data\SpaceEngineers.Data.csproj" />
     <ProjectReference Include="..\SpaceEngineers.Parser\SpaceEngineers.Parser.csproj" />
