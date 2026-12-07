@@ -4,6 +4,7 @@ using SpaceEngineers.Data.Shared;
 
 namespace SpaceEngineersRequirements.Interactive;
 
+/// <summary>A cube block type and quantity in a <see cref="Recipe"/>, identified by cube size, type id and subtype id.</summary>
 internal sealed class RecipeItem
 {
     public string TypeId { get; set; } = string.Empty;
@@ -16,6 +17,7 @@ internal sealed class RecipeItem
         => block.CubeSize == CubeSize && block.TypeId == TypeId && block.SubTypeId == SubTypeId;
 }
 
+/// <summary>A user-defined list of blocks and quantities, persisted as JSON by <see cref="RecipeStore"/>.</summary>
 internal sealed class Recipe
 {
     public string Name { get; set; } = "New Recipe";
@@ -24,6 +26,7 @@ internal sealed class Recipe
 
     public int TotalBlocks => Items.Sum(i => i.Quantity);
 
+    /// <summary>Adds a block, increasing the quantity if it is already present. Non-positive quantities are ignored.</summary>
     public void Add(CubeBlock block, int quantity)
     {
         if (quantity <= 0)
@@ -46,6 +49,7 @@ internal sealed class Recipe
         });
     }
 
+    /// <summary>Sets an item's quantity; a quantity of zero or less removes the item.</summary>
     public void SetQuantity(RecipeItem item, int quantity)
     {
         if (quantity <= 0)
@@ -56,6 +60,7 @@ internal sealed class Recipe
 
     public void Remove(RecipeItem item) => Items.Remove(item);
 
+    /// <summary>Matches items to block definitions; items with no definition (e.g. after a game update) are reported as missing.</summary>
     public RecipeResolution Resolve(CubeBlockCollection allBlocks)
     {
         var resolved = new List<(CubeBlock Block, int Quantity)>();

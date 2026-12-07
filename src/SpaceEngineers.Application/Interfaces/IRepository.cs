@@ -3,8 +3,10 @@ using SpaceEngineers.Data.Entities;
 
 namespace SpaceEngineers.Application.Interfaces;
 
+/// <summary>Reads and stages game data. Saves are only persisted when <see cref="UnitOfWork"/> commits.</summary>
 public interface IRepository
 {
+    /// <summary>The unit of work used to commit staged changes.</summary>
     IUnitOfWork UnitOfWork { get; }
     Task<Result> SaveBlueprints(IEnumerable<Blueprint> blueprints);
     Task<Result> SavePhysicalItems(IEnumerable<PhysicalItem> physicalItems);

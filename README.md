@@ -43,40 +43,14 @@ Each recognized block can contribute its components and production requirements 
 
 ## Requirements
 
-- .NET 10 SDK
+- .NET 10 runtime
 - A Space Engineers installation for building the database
 - A valid Space Engineers blueprint `.sbc` file for parsing
 - Windows is the primary supported platform because the application locates `SpaceEngineers.exe` and reads Windows-style installation paths
 
-## Build and run
+## Usage
 
-Clone the repository and open `RequirementsUtility.sln`, or run the following commands from the repository root.
-
-### Restore and build
-
-```powershell
-dotnet restore RequirementsUtility.sln
-dotnet build RequirementsUtility.sln
-```
-
-The executable project is `src\SpaceEngineersRequirements\SpaceEngineersRequirements.csproj`. Its assembly name is `SE_REQ`.
-
-### Run with `dotnet run`
-
-The most direct way to run the application during development is:
-
-```powershell
-dotnet run --project src\SpaceEngineersRequirements\SpaceEngineersRequirements.csproj -- <arguments>
-```
-
-You can also run the built executable:
-
-```powershell
-cd src\SpaceEngineersRequirements\bin\Debug\net10.0
-.\SE_REQ.exe <arguments>
-```
-
-The executable directory (or the directory from which you launch it) is important because `requirements.db` is stored in that working directory. Run the executable consistently from the same location to use the same database.
+The application is run as `SE_REQ.exe`. `requirements.db`, generated reports, and saved recipes are stored relative to the directory you run it from, so run it from the same location each time to keep using the same data.
 
 ## Commands
 
@@ -168,7 +142,7 @@ If no output filename is supplied, the application creates a file in the current
 BP_<grid name>.txt
 ```
 
-Characters that are invalid in Windows filenames are removed from the grid name.
+Characters that are invalid in filenames are replaced with `_` in the grid name.
 
 ## Database and report files
 
@@ -229,15 +203,6 @@ src/
 ```
 
 The solution uses Spectre.Console.Cli for commands, MediatR for application requests, FluentResults for operation results, and Entity Framework Core with SQLite for storage.
-
-## Development in Visual Studio
-
-1. Open `RequirementsUtility.sln`.
-2. Set `SpaceEngineersRequirements` as the startup project if needed.
-3. Build the solution.
-4. Press F5 to run.
-
-The project's launch profile supplies `-h`, so running in Visual Studio normally opens command help. Remove the arguments in `src\SpaceEngineersRequirements\Properties\launchSettings.json` to start the interactive menu, or pass arguments through the project debug properties to test another command.
 
 ## Troubleshooting
 

@@ -4,6 +4,7 @@ using Entities = SpaceEngineers.Data.Entities;
 
 namespace SpaceEngineers.Parser.Interfaces;
 
+/// <summary>Maps parsed SBC models to domain entities.</summary>
 public interface ISbcMapper
 {
     IEnumerable<Entities.PhysicalItem> MapAmmoMagazines(IEnumerable<AmmoMagazine> ammoMagazines);
