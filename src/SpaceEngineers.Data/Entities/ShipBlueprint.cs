@@ -6,6 +6,10 @@ using SpaceEngineers.Data.Shared;
 
 namespace SpaceEngineers.Data.Entities;
 
+/// <summary>
+/// The calculated requirements (components, ingots, ores and capable production blocks) to build a blueprint or recipe.
+/// Instances are created through <c>Create</c>, which performs all calculations.
+/// </summary>
 public class ShipBlueprint
 {
     private const string STONE_TO_INGOT_SUBTYPE = "StoneOreToIngot";
@@ -40,12 +44,15 @@ public class ShipBlueprint
         ProductionBlocks = AllSpaceEngineersCubeBlocks.GetProductionCubeBlocks().ToList();
     }
 
+    /// <summary>Creates a requirements calculation from the blocks of a parsed blueprint grid.</summary>
+    /// <returns>The calculation, or a failed result when no single assembler or refinery can produce everything required.</returns>
     public static Result<ShipBlueprint> Create(string gridName, CubeBlockCollection allSpaceEngineersBlocks, IEnumerable<BlueprintCubeBlock> shipBlocks, BlueprintCubeBlockResult blueprintCubeBlockResult, AssemblerEfficiency assemblerEfficiency = AssemblerEfficiency.x3)
     {
         var blueprint = new ShipBlueprint(gridName, allSpaceEngineersBlocks, shipBlocks, blueprintCubeBlockResult, assemblerEfficiency);
         return Calculate(blueprint);
     }
 
+    /// <summary>Creates a requirements calculation from block definitions and quantities (interactive recipes). Items with a quantity of zero or less are ignored.</summary>
     public static Result<ShipBlueprint> Create(string recipeName, IEnumerable<(CubeBlock Block, int Quantity)> recipeBlocks, CubeBlockCollection allSpaceEngineersBlocks, AssemblerEfficiency assemblerEfficiency = AssemblerEfficiency.x3)
     {
         var items = recipeBlocks.Where(r => r.Quantity > 0).ToList();
@@ -84,6 +91,7 @@ public class ShipBlueprint
         if (recipe.RefineriesThatCanCraftIngots.Count == 0)
             return Result.Fail("No single refinery can produce all of the required ingots.");
 
+        // Each refinery is calculated twice: bare, and with the maximum number of yield modules.
         var output = new List<RefineryRecipe>();
         foreach (var refinery in recipe.RefineriesThatCanCraftIngots)
         {
@@ -109,6 +117,7 @@ public class ShipBlueprint
             });
         }
 
+        // Flag only the first refinery of each identical blueprint set so reports can skip duplicates.
         List<RefineryRecipe> distinctRefinery = [];
         foreach (var item in output)
         {

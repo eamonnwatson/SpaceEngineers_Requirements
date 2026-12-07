@@ -2,6 +2,7 @@ using FluentResults;
 
 namespace SpaceEngineers.Application.Interfaces;
 
+/// <summary>Writes status messages to the console. Overloads with <c>args</c> use composite-format placeholders.</summary>
 public interface IConsoleWriter
 {
     void Error(string message);

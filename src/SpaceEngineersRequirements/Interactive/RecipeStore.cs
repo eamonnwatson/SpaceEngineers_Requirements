@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace SpaceEngineersRequirements.Interactive;
 
+/// <summary>Persists recipes by name.</summary>
 internal interface IRecipeStore
 {
     IReadOnlyList<string> List();
@@ -10,6 +11,7 @@ internal interface IRecipeStore
     Task<Recipe?> LoadAsync(string name, CancellationToken cancellationToken);
 }
 
+/// <summary>Stores recipes as JSON files in a <c>recipes</c> folder under the working directory.</summary>
 internal sealed class RecipeStore : IRecipeStore
 {
     internal static readonly JsonSerializerOptions JsonOptions = new()
